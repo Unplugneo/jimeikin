@@ -71,6 +71,7 @@
     <string name="main_plays_next">„%1$s“ wird als Nächstes gespielt</string>
     <!-- %1$s is a song title -->
     <string name="main_added_to_queue">„%1$s“ zur Warteschlange hinzugefügt</string>
+    <string name="main_album_hearted">„%1$s“ mit Herz markiert</string>
 
     <!-- Now Playing: shown in place of the artist for a file with no artist tag -->
     <string name="main_local_file">Lokale Datei</string>
@@ -301,6 +302,7 @@
     <string name="player_song_close_menu">Menü schließen</string>
     <string name="player_song_play_next">Als Nächstes spielen</string>
     <string name="player_song_add_to_queue">Zur Warteschlange hinzufügen</string>
+    <string name="player_album_heart">Album mit Herz markieren</string>
     <string name="player_song_keep_on_phone">Herunterladen</string>
     <!-- Song row menu: "Delete" is a verb; tapping it once arms it -->
     <string name="player_song_delete">Löschen</string>

@@ -73,6 +73,7 @@
     <string name="main_plays_next">\"%1$s\" plays next</string>
     <!-- %1$s is a song title -->
     <string name="main_added_to_queue">\"%1$s\" added to the queue</string>
+    <string name="main_album_hearted">\"%1$s\" hearted</string>
 
     <!-- Now Playing: shown in place of the artist for a file with no artist tag -->
     <string name="main_local_file">Local file</string>
@@ -303,6 +304,7 @@
     <string name="player_song_close_menu">Close menu</string>
     <string name="player_song_play_next">Play next</string>
     <string name="player_song_add_to_queue">Add to queue</string>
+    <string name="player_album_heart">Heart album</string>
     <string name="player_song_keep_on_phone">Download</string>
     <!-- Song row menu: "Delete" is a verb; tapping it once arms it -->
     <string name="player_song_delete">Delete</string>

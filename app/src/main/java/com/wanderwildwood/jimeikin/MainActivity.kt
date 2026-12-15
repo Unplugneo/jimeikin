@@ -2150,6 +2150,18 @@ fun CalmMusic(
                 }
             },
             onAddToPlaylist = onAddAllToPlaylist,
+            onHeartAlbum = { album, songs ->
+                val now = System.currentTimeMillis()
+                songs.filter { app.hearts.entryFor(it.id) == null }
+                    .forEach { app.hearts.heart(it.toHeartedRow(now)) }
+                libraryScope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = context.getString(R.string.main_album_hearted, album.title),
+                        withDismissAction = false,
+                        duration = SnackbarDurationMMD.Short,
+                    )
+                }
+            },
             onDownload = { album, songs -> keepAllOnPhone(songs, album) },
             onLoadFailed = {
                 libraryScope.launch {
@@ -2169,6 +2181,7 @@ fun CalmMusic(
             onPlayNext = { album, songs -> latestAlbumActions.onPlayNext(album, songs) },
             onAddToQueue = { album, songs -> latestAlbumActions.onAddToQueue(album, songs) },
             onAddToPlaylist = { latestAlbumActions.onAddToPlaylist(it) },
+            onHeartAlbum = { album, songs -> latestAlbumActions.onHeartAlbum(album, songs) },
             onDownload = { album, songs -> latestAlbumActions.onDownload(album, songs) },
             onLoadFailed = { latestAlbumActions.onLoadFailed() },
         )

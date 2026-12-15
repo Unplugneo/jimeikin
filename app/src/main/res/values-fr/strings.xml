@@ -63,6 +63,7 @@
     <string name="main_plays_next">\"%1$s\" sera joué ensuite</string>
     <!-- %1$s is a song title -->
     <string name="main_added_to_queue">\"%1$s\" ajouté à la file d\'attente</string>
+    <string name="main_album_hearted">\"%1$s\" aimé</string>
     <!-- Now Playing: shown in place of the artist for a file with no artist tag -->
     <string name="main_local_file">Fichier local</string>
     <!-- Adding to a playlist (snackbars). %1$s is a song title, %2$s a playlist name. -->
@@ -278,6 +279,7 @@
     <string name="player_song_close_menu">Fermer le menu</string>
     <string name="player_song_play_next">Jouer le suivant</string>
     <string name="player_song_add_to_queue">Ajouter à la file d\'attente</string>
+    <string name="player_album_heart">Aimer l\'album</string>
     <string name="player_song_keep_on_phone">Télécharger</string>
     <!-- Song row menu: "Delete" is a verb; tapping it once arms it -->
     <string name="player_song_delete">Supprimer</string>

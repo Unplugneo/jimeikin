@@ -163,6 +163,7 @@ class AlbumActions(
     val onPlayNext: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onAddToQueue: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onAddToPlaylist: (List<SongUiModel>) -> Unit,
+    val onHeartAlbum: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onDownload: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onLoadFailed: () -> Unit,
 )
@@ -289,6 +290,11 @@ fun AlbumItem(
                         DropdownMenuItemMMD(
                             text = { TextMMD(text = stringResource(R.string.player_add_to_playlist)) },
                             onClick = { withSongs { actions.onAddToPlaylist(it) } }
+                        )
+                        DottedRule()
+                        DropdownMenuItemMMD(
+                            text = { TextMMD(text = stringResource(R.string.player_album_heart)) },
+                            onClick = { withSongs { actions.onHeartAlbum(album, it) } }
                         )
                         if (songs?.hasSongsToKeep(actions.canKeepOnline, isDownloaded) == true) {
                             DottedRule()
