@@ -12,7 +12,7 @@ class UpnpTest {
     // Shaped like gmediarender's answer and description, with made-up names and addresses.
     private val answer = "HTTP/1.1 200 OK\r\n" +
         "Cache-Control: max-age=1800\r\n" +
-        "location: http://192.168.1.20:49494/description.xml\r\n" +
+        "location: http://renderer.test:49494/description.xml\r\n" +
         "Ext:\r\n" +
         "Server: Linux/6.1 UPnP/1.0 GMediaRender/0.0.9\r\n" +
         "st: urn:schemas-upnp-org:device:MediaRenderer:1\r\n" +
@@ -42,15 +42,15 @@ class UpnpTest {
     @Test
     fun aSearchAnswerIsReadWhateverTheCaseOfItsHeaders() {
         val a = Upnp.parseSearchAnswer(answer)!!
-        assertEquals("http://192.168.1.20:49494/description.xml", a.location)
+        assertEquals("http://renderer.test:49494/description.xml", a.location)
         assertEquals(Upnp.MEDIA_RENDERER, a.searchTarget)
         assertTrue(a.usn.startsWith("uuid:0000-aaaa"))
     }
 
     @Test
     fun anythingButAnAnswerWithALocationIsNothing() {
-        assertNull(Upnp.parseSearchAnswer("NOTIFY * HTTP/1.1\r\nLOCATION: http://192.168.1.9/d.xml\r\n\r\n"))
-        assertNull(Upnp.parseSearchAnswer("HTTP/1.1 404 Not Found\r\nLOCATION: http://192.168.1.9/d.xml\r\n\r\n"))
+        assertNull(Upnp.parseSearchAnswer("NOTIFY * HTTP/1.1\r\nLOCATION: http://other.test/d.xml\r\n\r\n"))
+        assertNull(Upnp.parseSearchAnswer("HTTP/1.1 404 Not Found\r\nLOCATION: http://other.test/d.xml\r\n\r\n"))
         assertNull(Upnp.parseSearchAnswer("HTTP/1.1 200 OK\r\nST: x\r\n\r\n"))
         assertNull(Upnp.parseSearchAnswer("HTTP/1.1 200 OK\r\nLOCATION: file:///etc/passwd\r\n\r\n"))
         assertNull(Upnp.parseSearchAnswer(""))
@@ -69,27 +69,27 @@ class UpnpTest {
 
     @Test
     fun controlAddressesAreResolvedAgainstTheDescription() {
-        val r = Upnp.parseDescription(description, "http://192.168.1.20:49494/description.xml")!!
+        val r = Upnp.parseDescription(description, "http://renderer.test:49494/description.xml")!!
         assertEquals("Kitchen Speaker", r.name)
         assertEquals("uuid:0000-aaaa", r.udn)
-        assertEquals("http://192.168.1.20:49494/upnp/control/rendertransport1", r.avTransportUrl)
+        assertEquals("http://renderer.test:49494/upnp/control/rendertransport1", r.avTransportUrl)
         assertEquals("urn:schemas-upnp-org:service:AVTransport:1", r.avTransportType)
-        assertEquals("http://192.168.1.20:49494/upnp/control/rendercontrol1", r.renderingControlUrl)
+        assertEquals("http://renderer.test:49494/upnp/control/rendercontrol1", r.renderingControlUrl)
         assertEquals("urn:schemas-upnp-org:service:RenderingControl:1", r.renderingControlType)
     }
 
     @Test
     fun urlBaseWinsOverTheDescriptionsAddress() {
-        val withBase = description.replace("<specVersion>", "<URLBase>http://192.168.1.30:1400/</URLBase><specVersion>")
-            .replace("/upnp/control/rendertransport1", "MediaRenderer/AVTransport/Control")
-        val r = Upnp.parseDescription(withBase, "http://192.168.1.20:49494/sub/description.xml")!!
-        assertEquals("http://192.168.1.30:1400/MediaRenderer/AVTransport/Control", r.avTransportUrl)
+        val withBase = description.replace("<specVersion>", "<URLBase>http://base.test:1400/</URLBase><specVersion>")
+            .replace("/upnp/control/rendertransport1", "MR/AVTransport/Control")
+        val r = Upnp.parseDescription(withBase, "http://renderer.test:49494/sub/description.xml")!!
+        assertEquals("http://base.test:1400/MR/AVTransport/Control", r.avTransportUrl)
     }
 
     @Test
     fun aRelativeAddressIsResolvedBesideTheDescription() {
-        assertEquals("http://10.0.0.5:8080/dev/ctl", Upnp.resolve("http://10.0.0.5:8080/dev/desc.xml", "ctl"))
-        assertEquals("http://10.0.0.6/abs", Upnp.resolve("http://10.0.0.5:8080/dev/desc.xml", "http://10.0.0.6/abs"))
+        assertEquals("http://box.test:8080/dev/ctl", Upnp.resolve("http://box.test:8080/dev/desc.xml", "ctl"))
+        assertEquals("http://elsewhere.test/abs", Upnp.resolve("http://box.test:8080/dev/desc.xml", "http://elsewhere.test/abs"))
     }
 
     @Test
@@ -99,7 +99,7 @@ class UpnpTest {
             <root xmlns="urn:schemas-upnp-org:device-1-0">
               <device>
                 <deviceType>urn:schemas-upnp-org:device:ZonePlayer:1</deviceType>
-                <friendlyName>192.168.1.40 - Living Room</friendlyName>
+                <friendlyName>Living Room</friendlyName>
                 <UDN>uuid:RINCON_0000</UDN>
                 <serviceList>${service("urn:schemas-upnp-org:service:AlarmClock:1", "/AlarmClock/Control")}</serviceList>
                 <deviceList>
@@ -108,30 +108,30 @@ class UpnpTest {
                     <friendlyName>Living Room - Media Renderer</friendlyName>
                     <UDN>uuid:RINCON_0000_MR</UDN>
                     <serviceList>
-                      ${service("urn:schemas-upnp-org:service:RenderingControl:1", "/MediaRenderer/RenderingControl/Control")}
-                      ${service("urn:schemas-upnp-org:service:AVTransport:1", "/MediaRenderer/AVTransport/Control")}
+                      ${service("urn:schemas-upnp-org:service:RenderingControl:1", "/MR/RenderingControl/Control")}
+                      ${service("urn:schemas-upnp-org:service:AVTransport:1", "/MR/AVTransport/Control")}
                     </serviceList>
                   </device>
                 </deviceList>
               </device>
             </root>"""
-        val r = Upnp.parseDescription(nested, "http://192.168.1.40:1400/xml/device_description.xml")!!
+        val r = Upnp.parseDescription(nested, "http://speaker.test:1400/xml/device_description.xml")!!
         assertEquals("Living Room - Media Renderer", r.name)
-        assertEquals("http://192.168.1.40:1400/MediaRenderer/AVTransport/Control", r.avTransportUrl)
-        assertEquals("http://192.168.1.40:1400/MediaRenderer/RenderingControl/Control", r.renderingControlUrl)
+        assertEquals("http://speaker.test:1400/MR/AVTransport/Control", r.avTransportUrl)
+        assertEquals("http://speaker.test:1400/MR/RenderingControl/Control", r.renderingControlUrl)
     }
 
     @Test
     fun aDeviceThatCannotBeToldWhatToPlayIsNothing() {
         val noTransport = description.replace("urn:schemas-upnp-org:service:AVTransport:1", "urn:schemas-upnp-org:service:Other:1")
-        assertNull(Upnp.parseDescription(noTransport, "http://192.168.1.20/d.xml"))
-        assertNull(Upnp.parseDescription("<html>not xml", "http://192.168.1.20/d.xml"))
+        assertNull(Upnp.parseDescription(noTransport, "http://renderer.test/d.xml"))
+        assertNull(Upnp.parseDescription("<html>not xml", "http://renderer.test/d.xml"))
     }
 
     @Test
     fun aRendererWithoutVolumeStillPlays() {
         val noVolume = description.replace("urn:schemas-upnp-org:service:RenderingControl:1", "urn:schemas-upnp-org:service:Other:1")
-        val r = Upnp.parseDescription(noVolume, "http://192.168.1.20/d.xml")!!
+        val r = Upnp.parseDescription(noVolume, "http://renderer.test/d.xml")!!
         assertNull(r.renderingControlUrl)
         assertNull(r.renderingControlType)
     }
