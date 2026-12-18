@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +76,10 @@ fun NowPlayingScreen(
     isLive: Boolean = false,
     /** A live station's stream dropped and is being asked for again (RejoinBudget). */
     isReconnecting: Boolean = false,
+    /** Whole minutes left on the sleep timer, or null with none set. */
+    sleepMinutesLeft: Int? = null,
+    /** Sets the sleep timer (minutes, or null for off); null hides the control. */
+    onSleepChoose: ((Int?) -> Unit)? = null,
     player: Player? = null,
     canDownload: Boolean = false,
     isDownloadInProgress: Boolean = false,
@@ -252,6 +257,29 @@ fun NowPlayingScreen(
                         text = stringResource(R.string.player_up_next),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            // The sleep timer, beside the way into the queue: a word that says how long is left,
+            // changing once a minute, rather than a clock that would redraw every second.
+            if (onSleepChoose != null) {
+                var sleepOpen by remember { mutableStateOf(false) }
+                if (onUpNextClick != null && !isLive) Spacer(modifier = Modifier.width(24.dp))
+                TextMMD(
+                    text = sleepMinutesLeft?.let { stringResource(R.string.player_sleep_left, it) }
+                        ?: stringResource(R.string.player_sleep),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clickable { sleepOpen = true }
+                        .padding(vertical = 8.dp),
+                )
+                if (sleepOpen) {
+                    SleepTimerDialog(
+                        minutesLeft = sleepMinutesLeft,
+                        onChoose = { sleepOpen = false; onSleepChoose(it) },
+                        onDismiss = { sleepOpen = false },
                     )
                 }
             }

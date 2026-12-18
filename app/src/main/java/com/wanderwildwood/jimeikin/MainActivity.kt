@@ -302,6 +302,7 @@ fun CalmMusic(
     val playbackState by viewModel.playbackState.collectAsState()
     // A dropped station being asked for again: "Reconnecting…" where "Live" was (RejoinBudget).
     val reconnecting by PlaybackService.reconnecting.collectAsState()
+    val sleepMinutesLeft by PlaybackService.sleepMinutesLeft.collectAsState()
     val isQueueRestored by viewModel.isQueueRestored.collectAsState()
     val downloadQueue = app.downloadQueue
     val downloadStatuses by downloadQueue.items.collectAsState()
@@ -3143,6 +3144,8 @@ fun CalmMusic(
                 isVideo = isLocalVideo,
                 isLive = song.sourceType == "RADIO",
                 isReconnecting = song.sourceType == "RADIO" && reconnecting,
+                sleepMinutesLeft = sleepMinutesLeft,
+                onSleepChoose = { minutes -> PlaybackService.setSleepTimer(minutes) },
                 player = if (isLocalVideo) localMediaController else null,
                 // Not for a YouTube song already downloaded from somewhere else - a search,
                 // an album page - and playing here from YouTube's listing.

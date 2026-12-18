@@ -181,6 +181,41 @@ class PlaybackService : MediaSessionService() {
             .onFailure { android.util.Log.w("PlaybackService", "cannot watch the network: ${it.javaClass.simpleName}") }
     }
 
+    // The sleep timer. It runs here, beside the player, so it carries on with the app's screen
+    // closed; the screen only reads [sleepMinutesLeft] and asks [setSleepTimer].
+    private var sleepEndsAt: Long? = null
+    private val sleepRun = Runnable { sleepTick() }
+
+    private fun startSleep(minutes: Int?) {
+        placeTicker.removeCallbacks(sleepRun)
+        exo?.volume = 1f
+        if (minutes == null || minutes <= 0) {
+            sleepEndsAt = null
+            _sleepMinutesLeft.value = null
+            return
+        }
+        sleepEndsAt = android.os.SystemClock.elapsedRealtime() + minutes * com.wanderwildwood.jimeikin.playback.SleepClock.MINUTE_MS
+        sleepTick()
+    }
+
+    private fun sleepTick() {
+        val end = sleepEndsAt ?: return
+        val clock = com.wanderwildwood.jimeikin.playback.SleepClock(end)
+        val now = android.os.SystemClock.elapsedRealtime()
+        val player = exo
+        if (clock.isDone(now)) {
+            player?.pause()
+            player?.volume = 1f
+            sleepEndsAt = null
+            _sleepMinutesLeft.value = null
+            sleepDone?.invoke()
+            return
+        }
+        player?.volume = clock.volumeAt(now)
+        _sleepMinutesLeft.value = clock.minutesLeft(now)
+        placeTicker.postDelayed(sleepRun, clock.nextTickIn(now))
+    }
+
     private fun keepSpot(player: Player) {
         val id = player.currentMediaItem?.mediaId?.takeIf { it.isNotEmpty() } ?: return
         val at = if (player.isCurrentMediaItemLive) 0L else player.currentPosition
@@ -223,6 +258,22 @@ class PlaybackService : MediaSessionService() {
 
         private val _reconnecting = MutableStateFlow(false)
 
+        private val _sleepMinutesLeft = MutableStateFlow<Int?>(null)
+
+        /** Whole minutes until the sleep timer pauses the music; null with no timer set. */
+        val sleepMinutesLeft: StateFlow<Int?> = _sleepMinutesLeft
+
+        private var running: java.lang.ref.WeakReference<PlaybackService>? = null
+
+        /** Also told when the timer runs out, for whatever else is sounding (a speaker cast to). */
+        @Volatile
+        var sleepDone: (() -> Unit)? = null
+
+        /** Sets the sleep timer to [minutes] from now, or turns it off with null. Main thread. */
+        fun setSleepTimer(minutes: Int?) {
+            running?.get()?.startSleep(minutes)
+        }
+
         /** True while a dropped station is being asked for again; see [RejoinBudget]. */
         val reconnecting: StateFlow<Boolean> = _reconnecting
     }
@@ -260,6 +311,7 @@ class PlaybackService : MediaSessionService() {
 
         player.setHandleAudioBecomingNoisy(true)
         exo = player
+        running = java.lang.ref.WeakReference(this)
         watchNetwork()
 
         // The equalizer chosen under Settings -> Sound, laid over this player's sound.
@@ -721,6 +773,10 @@ class PlaybackService : MediaSessionService() {
     override fun onDestroy() {
         placeTicker.removeCallbacks(placeTick)
         stopRejoining()
+        placeTicker.removeCallbacks(sleepRun)
+        sleepEndsAt = null
+        _sleepMinutesLeft.value = null
+        running = null
         networkCallback?.let { cb ->
             runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
         }

@@ -272,6 +272,13 @@
     <!-- Now Playing: shown in place of the seek bar for a radio stream -->
     <string name="player_live">Live</string>
     <string name="player_reconnecting">Reconnecting…</string>
+    <string name="player_sleep">Sleep</string>
+    <string name="player_sleep_left">Sleep %1$d min</string>
+    <string name="player_sleep_title">Sleep timer</string>
+    <string name="player_sleep_explain">The music fades out and pauses after the time you choose.</string>
+    <string name="player_sleep_running">%1$d min left. Choose again to start over from now.</string>
+    <string name="player_sleep_choice">%1$d minutes</string>
+    <string name="player_sleep_off">Off</string>
 
     <!-- Now Playing: transport buttons (spoken descriptions) -->
     <string name="player_previous_song">Previous song</string>
