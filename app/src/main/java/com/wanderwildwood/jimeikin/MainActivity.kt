@@ -1045,7 +1045,7 @@ fun CalmMusic(
     val libraryPull: (() -> Unit)? =
         if (subsonicConfig != null || localMusicFolders.isNotEmpty()) ({ refreshLibraryFromPull() }) else null
 
-    // The stations kept from radio.garden. They are not in the library and never join a queue
+    // The stations kept from the directory. They are not in the library and never join a queue
     // of songs: a live stream has no length, cannot be shuffled, and would be the one row in a
     // list of records that is not a record.
     var keptRadioStations by remember { mutableStateOf<List<com.wanderwildwood.jimeikin.data.RadioStationEntity>>(emptyList()) }
@@ -1081,17 +1081,9 @@ fun CalmMusic(
 
     fun keepRadioStation(channel: com.wanderwildwood.jimeikin.data.RadioChannel) {
         libraryScope.launch {
-            // The stream url is resolved now and stored, rather than resolved at play time.
-            // That is what lets a kept station outlive radio.garden's undocumented api.
-            val stream = channel.streamUrl ?: com.wanderwildwood.jimeikin.data.RadioGarden.resolveStream(channel.id)
-            if (stream.isNullOrBlank()) {
-                snackbarHostState.showSnackbar(
-                    message = context.getString(R.string.main_station_no_stream),
-                    withDismissAction = false,
-                    duration = SnackbarDurationMMD.Short,
-                )
-                return@launch
-            }
+            // The stream url is stored, rather than looked up again at play time. That is what
+            // lets a kept station outlive the directory it was found in.
+            val stream = channel.streamUrl
             val dao = com.wanderwildwood.jimeikin.data.CalmMusicDatabase.getDatabase(app).radioStationDao()
             withContext(Dispatchers.IO) {
                 dao.keep(
@@ -1118,20 +1110,12 @@ fun CalmMusic(
     /**
      * Hearing a station that has not been kept.
      *
-     * Its stream is resolved now and thrown away afterwards, which is the difference between
-     * listening and keeping: nothing is written down until you hold the row.
+     * Its stream is used now and not written down, which is the difference between listening
+     * and keeping: nothing is stored until you hold the row.
      */
     fun playRadioChannel(channel: com.wanderwildwood.jimeikin.data.RadioChannel) {
         libraryScope.launch {
-            val stream = channel.streamUrl ?: com.wanderwildwood.jimeikin.data.RadioGarden.resolveStream(channel.id)
-            if (stream.isNullOrBlank()) {
-                snackbarHostState.showSnackbar(
-                    message = context.getString(R.string.main_station_no_stream),
-                    withDismissAction = false,
-                    duration = SnackbarDurationMMD.Short,
-                )
-                return@launch
-            }
+            val stream = channel.streamUrl
             startPlaybackFromQueue(
                 queue = listOf(
                     SongUiModel(
@@ -1151,7 +1135,7 @@ fun CalmMusic(
 
     /**
      * A station added by its address, already checked to play. Kept in the same table as the
-     * radio.garden ones and played the same way; its id is its address, so adding the same
+     * directory ones and played the same way; its id is its address, so adding the same
      * stream twice keeps it once, and the line under it names the server it comes from.
      */
     fun keepAddressStation(name: String, streamUrl: String) {

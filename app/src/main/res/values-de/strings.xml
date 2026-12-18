@@ -221,7 +221,6 @@
     <string name="main_server_not_connected">Nicht verbunden</string>
 
     <!-- Radio (snackbars) -->
-    <string name="main_station_no_stream">Dieser Sender gab keinen Stream heraus</string>
     <!-- %1$s is a radio station's name -->
     <string name="main_station_kept">„%1$s“ wurde gespeichert</string>
 
@@ -377,10 +376,10 @@
 
     <!-- Radio screen -->
     <string name="player_radio_reading_list">Liste wird gelesen…</string>
-    <string name="player_radio_find_town">Stadt suchen</string>
     <!-- Radio: heading over the list of every country -->
     <string name="player_radio_everywhere">Überall</string>
-    <string name="player_radio_find_country_or_town">Land oder Stadt suchen</string>
+    <string name="player_radio_find_region">Region suchen</string>
+    <string name="player_radio_all_stations">Alle Sender</string>
     <string name="player_radio_favorite_hold_to_remove">Ein Lieblingssender — halten zum Entfernen</string>
     <string name="player_radio_hold_to_add">Halten, um zu den Lieblingssendern hinzuzufügen</string>
     <!-- Radio: how many stations a country or town has -->
@@ -419,7 +418,7 @@
     <string name="player_radio_folder_rename_label">Name des Ordners</string>
     <string name="player_radio_folder_rename">Umbenennen</string>
     <string name="player_radio_favorites_hint">Halte einen Sender irgendwo in dieser App gedrückt, um ihn hier abzulegen.</string>
-    <string name="player_radio_search_label">Sender, Stadt oder Postleitzahl</string>
+    <string name="player_radio_search_label">Sender, Genre oder Postleitzahl</string>
     <string name="player_radio_searching">Suche…</string>
     <!-- Radio search: heading over the towns nearest a postcode; %1$s is what was typed -->
     <string name="player_radio_near">In der Nähe von %1$s</string>
@@ -428,7 +427,6 @@
     <!-- Radio search: shown for a station whose town and country are both unknown -->
     <string name="player_radio_somewhere">Irgendwo</string>
     <!-- Radio search: heading over matching towns -->
-    <string name="player_radio_places">Orte</string>
     <!-- Radio search: no results; %1$s is what was typed -->
     <string name="player_radio_nothing_for">Nichts für „%1$s“</string>
 
@@ -822,11 +820,11 @@
     <string name="about_write_to">Schreib an %1$s</string>
     <string name="about_no_mail_app">Keine E-Mail-App installiert. Die Adresse ist %1$s.</string>
     <string name="privacy_who_title">Wer wir sind</string>
-    <string name="privacy_who">Diese App stammt von wander wildwood, einem unabhängigen Entwickler: eine Person, keine Firma. Damit ist wander wildwood Verantwortlicher für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon, außer du schickst es selbst woandershin. Hinaus gehen nur die oben beschriebenen Anfragen: Anfragen nach Sendern und ihren Streams an radio.garden; die Worte einer Radiosuche an Radio Browser; eine ZIP- oder Postleitzahl an Zippopotam.us; und Anfragen an deinen eigenen Musikserver, wenn du einen einrichtest. Nichts davon erreicht den Entwickler.</string>
+    <string name="privacy_who">Diese App stammt von wander wildwood, einem unabhängigen Entwickler: eine Person, keine Firma. Damit ist wander wildwood Verantwortlicher für alles, was die App selbst verarbeitet, und das ist sehr wenig: Was du eingibst, bleibt auf diesem Telefon, außer du schickst es selbst woandershin. Hinaus gehen nur die oben beschriebenen Anfragen: die Worte einer Radiosuche, oder das Land, die Sprache oder das Genre, das du durchsuchst, an Radio Browser; eine ZIP- oder Postleitzahl an Zippopotam.us; und Anfragen an deinen eigenen Musikserver, wenn du einen einrichtest. Nichts davon erreicht den Entwickler.</string>
     <string name="privacy_contact_title">So erreichst du uns</string>
     <string name="privacy_contact">Schreib an email@wanderthe.dev, zu deinen Daten oder zu allem anderen.</string>
     <string name="privacy_rights_title">Deine Rechte</string>
-    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die Daten verlangen, die über dich gespeichert sind, sie berichtigen oder löschen lassen, ihre Verarbeitung einschränken lassen oder ihr widersprechen, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzbehörde beschweren. Da die App alles, was sie speichert, nur auf deinem Telefon ablegt, kannst du das meiste davon selbst tun: Titel, Playlists und Sender in der App entfernen, Playlists und Sender mit Sicherung speichern sichern, heruntergeladene Titel in Music/Music Box löschen (gewöhnliche Dateien, die nach dem Deinstallieren bleiben), die App-Daten in den Android-Einstellungen löschen oder die App deinstallieren. Für das, was radio.garden, Radio Browser und Zippopotam.us erhalten, gelten deren eigene Datenschutzerklärungen. Ein eigener Server gehört dir: Was er speichert, bestimmst du.</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die Daten verlangen, die über dich gespeichert sind, sie berichtigen oder löschen lassen, ihre Verarbeitung einschränken lassen oder ihr widersprechen, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzbehörde beschweren. Da die App alles, was sie speichert, nur auf deinem Telefon ablegt, kannst du das meiste davon selbst tun: Titel, Playlists und Sender in der App entfernen, Playlists und Sender mit Sicherung speichern sichern, heruntergeladene Titel in Music/Music Box löschen (gewöhnliche Dateien, die nach dem Deinstallieren bleiben), die App-Daten in den Android-Einstellungen löschen oder die App deinstallieren. Für das, was Radio Browser und Zippopotam.us erhalten, gelten deren eigene Datenschutzerklärungen. Ein eigener Server gehört dir: Was er speichert, bestimmst du.</string>
     <!-- /shared-about -->
     <string name="about_open_drawer">%1$s öffnen</string>
     <string name="about_close_drawer">%1$s schließen</string>

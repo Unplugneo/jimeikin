@@ -206,12 +206,12 @@ to the phone and nothing goes back.
 
 Settings → **Save stations as .m3u** writes your favorites, folders included, as a station list
 any player reads (VLC, foobar2000 and the like). **Add stations from .m3u** reads one back,
-adding the stations not kept yet. The list is [radio.garden](https://radio.garden)'s, which is worth browsing the way
-that site is worth browsing: not by searching for a station you already know, but by going
-somewhere. Keep one and it sits at the top of the screen. A kept station stores the address of
-the stream itself, so it goes on playing whatever becomes of radio.garden.
-A search that finds nothing on radio.garden is tried on Radio Browser, a community
-directory, by name, then tag, then country; a postal code is answered by radio.garden alone.
+adding the stations not kept yet. The list is [Radio Browser](https://www.radio-browser.info)'s, a community
+directory, worth browsing rather than searching: by country and region, by language, or by
+genre, most listened to first, forty at a time. Keep one and it sits at the top of the screen.
+A kept station stores the address of the stream itself, so it goes on playing whatever becomes
+of the directory. A search tries the name, then the genre, then the country; a US or Canadian
+postal code is answered with the stations within about fifty kilometres of it.
 
 **FM** is the phone's own tuner, if it has one, and the row opens it. The tuner shows the
 frequency, holds the presets and scans; there is nothing to gain from a worse copy of it here.
@@ -268,8 +268,7 @@ For updates without doing this by hand, add this repository to
 
 Your settings and local library stay on the phone, and so do your downloads, in
 Music/Music Box. The app goes online only for what you use: your own music server, at the
-address you type in; radio.garden, to browse stations, and Radio Browser (radio-browser.info) when a
-search finds nothing there, and each station's own stream while it
+address you type in; Radio Browser (radio-browser.info), to browse and search stations, and each station's own stream while it
 plays; api.zippopotam.us, only for a US or Canadian postal code typed into the radio search;
 musicbrainz.org, only with Fill in album details from MusicBrainz switched on; and
 YouTube and YouTube Music, to search, stream and download audio, to ask what plays next when
@@ -357,7 +356,7 @@ uploaded to GitHub Releases with `gh`.
 ## Credits
 
 - Built on [CalmMusic](https://github.com/davidraywilson/CalmMusic) by David Ray Wilson (GPL-3.0).
-- Station listings from [radio.garden](https://radio.garden) and, as a fallback, [Radio Browser](https://www.radio-browser.info), used as directories only.
+- Station listings from [Radio Browser](https://www.radio-browser.info), used as a directory only.
 - YouTube stream resolution via [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) by TeamNewPipe (GPL-3.0).
 - UI built with Mudita's MMD component library for Kompakt (Apache 2.0), with the Lato typeface (SIL OFL 1.1) and Material Symbols icons (Apache 2.0).
 - Tags read and written with [jaudiotagger](https://bitbucket.org/ijabz/jaudiotagger) (LGPL 2.1). NewPipeExtractor brings jsoup (MIT), nanojson (MIT or Apache 2.0) and Rhino (MPL 2.0). AndroidX, Jetpack Compose, Media3, Room, OkHttp, Kotlin and kotlinx.coroutines are Apache 2.0.

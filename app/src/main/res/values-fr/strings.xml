@@ -203,7 +203,6 @@
     <!-- Settings summary when no music server is set up -->
     <string name="main_server_not_connected">Déconnecté</string>
     <!-- Radio (snackbars) -->
-    <string name="main_station_no_stream">Cette station ne donne pas de flux</string>
     <!-- %1$s is a radio station's name -->
     <string name="main_station_kept">\"%1$s\" conservé</string>
     <!-- ============================================================ -->
@@ -348,10 +347,10 @@
     <string name="main_cd_downloads">Téléchargements</string>
     <!-- Radio screen -->
     <string name="player_radio_reading_list">Lecture de la liste…</string>
-    <string name="player_radio_find_town">Trouver une ville</string>
     <!-- Radio: heading over the list of every country -->
     <string name="player_radio_everywhere">Partout</string>
-    <string name="player_radio_find_country_or_town">Trouver un pays ou une ville</string>
+    <string name="player_radio_find_region">Trouver une région</string>
+    <string name="player_radio_all_stations">Toutes les stations</string>
     <string name="player_radio_favorite_hold_to_remove">Préférée — maintenez appuyé pour supprimer</string>
     <string name="player_radio_hold_to_add">Maintenir pour ajouter aux préférées</string>
     <!-- Radio: how many stations a country or town has -->
@@ -390,7 +389,7 @@
     <string name="player_radio_folder_rename_label">Nom du dossier</string>
     <string name="player_radio_folder_rename">Renommer</string>
     <string name="player_radio_favorites_hint">Maintenez appuyé sur une station n\'importe où dans cette application pour la mettre ici.</string>
-    <string name="player_radio_search_label">Station, ville ou code postal</string>
+    <string name="player_radio_search_label">Station, genre ou code postal</string>
     <string name="player_radio_searching">Recherche…</string>
     <!-- Radio search: heading over the towns nearest a postcode; %1$s is what was typed -->
     <string name="player_radio_near">Proche de %1$s</string>
@@ -399,7 +398,6 @@
     <!-- Radio search: shown for a station whose town and country are both unknown -->
     <string name="player_radio_somewhere">Quelque part</string>
     <!-- Radio search: heading over matching towns -->
-    <string name="player_radio_places">Lieux</string>
     <!-- Radio search: no results; %1$s is what was typed -->
     <string name="player_radio_nothing_for">Rien pour \"%1$s\"</string>
     <!-- ============================================================ -->

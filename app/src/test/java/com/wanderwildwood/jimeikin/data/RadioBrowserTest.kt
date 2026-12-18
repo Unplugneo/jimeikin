@@ -1,6 +1,5 @@
 package com.wanderwildwood.jimeikin.data
 
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,32 +35,43 @@ class RadioBrowserTest {
         assertTrue(RadioBrowser.parseStations("{}").isEmpty())
     }
 
-    private val none = RadioSearchResults(emptyList(), emptyList())
-    private val garden = RadioSearchResults(emptyList(), listOf(RadioChannel("g1", "Garden", "", "")))
-    private val browser = RadioSearchResults(emptyList(), listOf(RadioChannel("RB:1", "Browser", "", "", "https://x/y")))
+    private val germany = RadioFacet(RadioFacetKind.COUNTRY, "Germany", "DE", 900)
+    private val states = """
+    [
+      {"name":"Berlin","country":"Germany","countrycode":"DE","stationcount":321},
+      {"name":"Bayern","country":"Germany","countrycode":"DE","stationcount":745},
+      {"name":"Bayern","country":"Germany","countrycode":"DE","stationcount":3},
+      {"name":"","country":"Germany","countrycode":"DE","stationcount":9},
+      {"name":"Empty","country":"Germany","countrycode":"DE","stationcount":0},
+      {"name":"Somewhere","country":"Austria","countrycode":"AT","stationcount":50}
+    ]
+    """
 
     @Test
-    fun gardenAnswersFirstAndBrowserIsNotAsked() = runBlocking {
-        var asked = false
-        val r = RadioBrowser.searchWithFallback("jazz", { garden }, { asked = true; browser })
-        assertEquals("g1", r.channels[0].id)
-        assertTrue(!asked)
+    fun regionsAreThisCountrysOwnAndFullestFirst() {
+        val out = RadioBrowser.parseRegions(germany, states)
+        assertEquals(listOf("Bayern", "Berlin"), out.map { it.name })
+        assertEquals(745, out[0].stationCount)
     }
 
     @Test
-    fun emptyOrErrorFallsBack() = runBlocking {
-        assertEquals("RB:1", RadioBrowser.searchWithFallback("jazz", { none }, { browser }).channels[0].id)
-        assertEquals("RB:1", RadioBrowser.searchWithFallback("jazz", { throw RuntimeException("x") }, { browser }).channels[0].id)
+    fun aRegionIsMatchedExactlyAndAWholeCountryHasNoState() {
+        val berlin = RadioRegion(germany, "Berlin", 321)
+        assertEquals("countrycode=DE&state=Berlin&stateExact=true", RadioBrowser.regionQuery(berlin))
+        assertEquals("countrycode=DE", RadioBrowser.regionQuery(RadioRegion(germany, "", 900)))
     }
 
     @Test
-    fun bothFailingIsEmptyNotACrash() = runBlocking {
-        val r = RadioBrowser.searchWithFallback("jazz", { none }, { throw RuntimeException("x") })
-        assertTrue(r.channels.isEmpty())
+    fun aPointBecomesAGeoQueryInMetres() {
+        assertEquals("geo_lat=52.5000&geo_long=13.4000&geo_distance=50000", RadioBrowser.geoQuery(52.5, 13.4, 50))
     }
 
     @Test
-    fun aRadioGardenChannelHasNoPresetStream() {
-        assertNull(garden.channels[0].streamUrl)
+    fun aFullPageHasAnotherAfterIt() {
+        val row = """{"stationuuid":"u%d","name":"S%d","url_resolved":"https://s.example/%d","lastcheckok":1}"""
+        val full = (1..RadioBrowser.LIMIT).joinToString(",", "[", "]") { row.format(it, it, it) }
+        val asked = RadioMore("tag=jazz", "votes", 0)
+        assertEquals(RadioBrowser.LIMIT, RadioBrowser.parsePage(full, asked).more?.offset)
+        assertNull(RadioBrowser.parsePage(json, asked).more)
     }
 }

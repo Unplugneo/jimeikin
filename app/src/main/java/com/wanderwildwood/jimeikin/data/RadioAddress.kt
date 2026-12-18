@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 
 /**
- * A station added by its stream address, for one radio.garden does not list.
+ * A station added by its stream address, for one the directory does not list.
  *
  * Stations publish their streams three ways: the stream itself, a playlist file that names it
  * (`.m3u`, `.pls` - what a "listen" link on a station's site usually is), or an HLS playlist,

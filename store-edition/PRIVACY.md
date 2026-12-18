@@ -56,8 +56,7 @@ Yes, where you ask for it. Each service is contacted only when that feature is u
 
 Hosts contacted:
 
-- **radio.garden** (`radio.garden`): when you browse or play a radio station.
-- **Radio Browser** (`de1.api.radio-browser.info`, `de2.api.radio-browser.info`, `all.api.radio-browser.info`): when you browse stations by country, language or genre, and when a radio search finds nothing on radio.garden, or radio.garden cannot be reached. What you typed in the search, or the country, language or genre you opened, is sent, with the app's name and version. Nothing is sent about what you play.
+- **Radio Browser** (`de1.api.radio-browser.info`, `de2.api.radio-browser.info`, `all.api.radio-browser.info`): when you browse stations by country, region, language or genre, and when you search. What you typed in the search, or the country, region, language or genre you opened, is sent, and for a US or Canadian postal code the point it stands for, with the app's name and version. Nothing is sent about what you play.
 - **A station you add by its address**: when you add it (it is played once, silently, to check it) and whenever you play it. Its audio comes from the broadcaster's own stream server.
 - **api.zippopotam.us**: when you type a US ZIP code or a Canadian postal code into the radio search, to turn it into a place. Only what you typed is sent.
 - **A speaker on your home network**: only when you open **Play on** for a radio station. The app asks the home network which speakers can play (an SSDP search, which stays on the home network) and reads each answering speaker's description of itself. When you choose one, that speaker is sent the station's stream address and name, and it then fetches the stream from the station itself.
@@ -84,7 +83,7 @@ The app is suitable for all ages and does not knowingly collect anything from an
 <!-- shared-about privacy section -->
 ## Who we are
 
-Music Box K is made by wander wildwood, an independent developer: one person, not a company. wander wildwood is the data controller for anything the app itself handles, and that is very little. What you put in Music Box K stays on your phone. The only things that go out are the requests described above: requests for stations and their streams to radio.garden; the words of a radio search, or the country, language or genre you browse, to Radio Browser; a ZIP or postal code to Zippopotam.us; and requests to your own music server (Navidrome, Subsonic or Jellyfin), if you add one. Nothing is sent to the developer, so the developer holds no data about you.
+Music Box K is made by wander wildwood, an independent developer: one person, not a company. wander wildwood is the data controller for anything the app itself handles, and that is very little. What you put in Music Box K stays on your phone. The only things that go out are the requests described above: the words of a radio search, or the country, region, language or genre you browse, to Radio Browser; a ZIP or postal code to Zippopotam.us; and requests to your own music server (Navidrome, Subsonic or Jellyfin), if you add one. Nothing is sent to the developer, so the developer holds no data about you.
 
 ## How to contact us
 
@@ -106,7 +105,7 @@ Similar laws elsewhere, such as the CCPA in California, give you the right to kn
 
 Since Music Box K keeps what it stores only on your phone, you can exercise most of these rights yourself: remove songs, playlists and stations in the app, save your playlists and stations with Save a backup, delete downloaded songs in Music/Music Box K (ordinary files that stay after an uninstall), clear the app's data in Android's settings, or uninstall the app, which deletes all of it. For anything you cannot do yourself, write to the address above.
 
-Music Box K connects to radio.garden, Radio Browser and Zippopotam.us. They are separate from this app and from its developer, and what they receive is covered by their own privacy policies; ask them about what they hold.
+Music Box K connects to Radio Browser and Zippopotam.us. They are separate from this app and from its developer, and what they receive is covered by their own privacy policies; ask them about what they hold.
 If you point Music Box K at a server of your own, what that server keeps is yours to manage.
 <!-- /shared-about privacy section -->
 

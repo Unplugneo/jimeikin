@@ -48,8 +48,7 @@ import com.wanderwildwood.jimeikin.data.RadioBrowser
 import com.wanderwildwood.jimeikin.data.RadioFacet
 import com.wanderwildwood.jimeikin.data.RadioFacetKind
 import com.wanderwildwood.jimeikin.data.RadioMore
-import com.wanderwildwood.jimeikin.data.RadioGarden
-import com.wanderwildwood.jimeikin.data.RadioPlace
+import com.wanderwildwood.jimeikin.data.RadioRegion
 import com.wanderwildwood.jimeikin.data.RadioSearchResults
 import com.wanderwildwood.jimeikin.data.RadioStationEntity
 import kotlinx.coroutines.launch
@@ -66,8 +65,8 @@ import androidx.compose.ui.platform.LocalFocusManager
  * cost. So the row opens the tuner and gets out of the way.
  *
  * **Stations** are on the internet, and they are what a phone with a network can do that a
- * tuner cannot: hear somewhere else. They come from radio.garden, browsed the way that site is
- * worth browsing - by place - and kept by name once found.
+ * tuner cannot: hear somewhere else. They come from Radio Browser, a community directory,
+ * browsed by country and region, language or genre, and kept by name once found.
  */
 @Composable
 fun RadioScreen(
@@ -94,12 +93,11 @@ fun RadioScreen(
     // and doing nothing.
     val tunerPackage = remember { findRadioPackage(context) }
 
-    var browsingCountry by remember { mutableStateOf<String?>(null) }
-    var browsingPlace by remember { mutableStateOf<RadioPlace?>(null) }
-    var countries by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
-    var placesHere by remember { mutableStateOf<List<RadioPlace>>(emptyList()) }
+    var browsingCountry by remember { mutableStateOf<RadioFacet?>(null) }
+    var browsingRegion by remember { mutableStateOf<RadioRegion?>(null) }
+    var regionsHere by remember { mutableStateOf<List<RadioRegion>>(emptyList()) }
     var channelsHere by remember { mutableStateOf<List<RadioChannel>>(emptyList()) }
-    var allPlaces by remember { mutableStateOf<List<RadioPlace>>(emptyList()) }
+    var channelsHereMore by remember { mutableStateOf<RadioMore?>(null) }
     var loading by remember { mutableStateOf(false) }
     var browsing by remember { mutableStateOf(false) }
     var addingByAddress by remember { mutableStateOf(false) }
@@ -121,18 +119,15 @@ fun RadioScreen(
     var holding by remember { mutableStateOf<RadioStationEntity?>(null) }
     var renaming by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // One box per level, cleared on the way in. Two hundred and twenty-seven countries and, in
-    // France alone, over a thousand towns: a list that can only be paged through is a list you
-    // give up on.
+    // One box per level, cleared on the way in. Over two hundred countries and, in the larger
+    // ones, dozens of regions: a list that can only be paged through is a list you give up on.
     var query by remember { mutableStateOf("") }
 
-    // What the magnifying glass in the top bar asks radio.garden. Unlike the filter on a list,
-    // which narrows what is already on screen, this reaches the two things a list cannot hold:
-    // every station's name, and a town whose country you would otherwise have to think of
-    // first. A postcode is answered differently again - see [RadioGarden.nearest].
+    // What the magnifying glass in the top bar asks Radio Browser. Unlike the filter on a list,
+    // which narrows what is already on screen, this reaches what a list cannot hold: every
+    // station's name. A postcode is answered differently again - see [RadioBrowser.searchOrNear].
     var searchQuery by remember { mutableStateOf("") }
-    var searchResults by remember { mutableStateOf(RadioSearchResults(emptyList(), emptyList())) }
-    var nearbyPlaces by remember { mutableStateOf<List<RadioPlace>>(emptyList()) }
+    var searchResults by remember { mutableStateOf(RadioSearchResults(emptyList())) }
     var searching by remember { mutableStateOf(false) }
     var searchedFor by remember { mutableStateOf("") }
 
@@ -141,7 +136,7 @@ fun RadioScreen(
             holding != null -> holding = null
             renaming != null -> renaming = null
             addingByAddress -> addingByAddress = false
-            browsingPlace != null -> browsingPlace = null
+            browsingRegion != null -> browsingRegion = null
             browsingCountry != null && !searchOpen -> browsingCountry = null
             searchOpen -> onSearchOpenChange(false)
             browsing -> browsing = false
@@ -187,20 +182,17 @@ fun RadioScreen(
         if (searchOpen) {
             searchQuery = ""
             searchedFor = ""
-            searchResults = RadioSearchResults(emptyList(), emptyList())
-            nearbyPlaces = emptyList()
+            searchResults = RadioSearchResults(emptyList())
         }
     }
 
     LaunchedEffect(browsing) {
-        if (browsing && countries.isEmpty()) {
+        if (browsing && facetsByKind[RadioFacetKind.COUNTRY].isNullOrEmpty()) {
             loading = true
-            countries = RadioGarden.countries()
-            allPlaces = RadioGarden.places()
+            facetsByKind = facetsByKind + (RadioFacetKind.COUNTRY to RadioBrowser.facets(RadioFacetKind.COUNTRY))
             loading = false
         }
         if (browsing) query = ""
-
     }
 
     LaunchedEffect(browsingCountry) {
@@ -208,16 +200,18 @@ fun RadioScreen(
         query = ""
         if (country != null) {
             loading = true
-            placesHere = RadioGarden.placesIn(country)
+            regionsHere = RadioBrowser.regions(country)
             loading = false
         }
     }
 
-    LaunchedEffect(browsingPlace) {
-        val place = browsingPlace
-        if (place != null) {
+    LaunchedEffect(browsingRegion) {
+        val region = browsingRegion
+        if (region != null) {
             loading = true
-            channelsHere = RadioGarden.channelsIn(place)
+            val page = RadioBrowser.stationsIn(region)
+            channelsHere = page.channels
+            channelsHereMore = page.more
             loading = false
         }
     }
@@ -250,7 +244,7 @@ fun RadioScreen(
         return
     }
 
-    if (searchOpen && browsingPlace == null) {
+    if (searchOpen) {
         RadioSearch(
             query = searchQuery,
             onQueryChange = { searchQuery = it },
@@ -260,15 +254,7 @@ fun RadioScreen(
                     scope.launch {
                         searching = true
                         searchedFor = asked
-                        nearbyPlaces = RadioGarden.locatePostcode(asked)
-                            ?.let { (lat, lon) -> RadioGarden.nearest(lat, lon) }
-                            ?: emptyList()
-                        searchResults = if (nearbyPlaces.isEmpty()) {
-                            // radio.garden first; Radio Browser only if it errs or finds nothing.
-                            RadioBrowser.searchWithFallback(asked, RadioGarden::search, RadioBrowser::search)
-                        } else {
-                            RadioSearchResults(emptyList(), emptyList())
-                        }
+                        searchResults = RadioBrowser.searchOrNear(asked)
                         searching = false
                     }
                 }
@@ -276,7 +262,6 @@ fun RadioScreen(
             searching = searching,
             searchedFor = searchedFor,
             results = searchResults,
-            nearby = nearbyPlaces,
             keptIds = keptStations.map { it.id }.toSet(),
             onPlay = { channel ->
                 if (isAppPlaying) onPausePlayback()
@@ -286,7 +271,6 @@ fun RadioScreen(
                 val already = keptStations.firstOrNull { it.id == channel.id }
                 if (already != null) onForgetStation(already) else onKeepStation(channel)
             },
-            onOpenPlace = { place -> browsingPlace = place },
             onMore = searchResults.more?.let { more ->
                 {
                     if (!loadingMore) scope.launch {
@@ -325,56 +309,57 @@ fun RadioScreen(
     }
 
     when {
-        browsingPlace != null -> ChannelList(
-            heading = browsingPlace!!.title,
+        browsingRegion != null -> ChannelList(
+            heading = browsingRegion!!.shownName(),
             channels = channelsHere,
             keptIds = keptStations.map { it.id }.toSet(),
-            onPlay = { channel ->
-                if (isAppPlaying) onPausePlayback()
-                onPlayChannel(channel)
+            onPlay = playChannel,
+            onToggleFavourite = toggleFavourite,
+            showWhere = true,
+            onMore = channelsHereMore?.let { more ->
+                {
+                    if (!loadingMore) scope.launch {
+                        loadingMore = true
+                        val page = RadioBrowser.more(more)
+                        channelsHere = RadioBrowser.append(channelsHere, page.channels)
+                        channelsHereMore = page.more
+                        loadingMore = false
+                    }
+                }
             },
-            onToggleFavourite = { channel ->
-                val already = keptStations.firstOrNull { it.id == channel.id }
-                if (already != null) onForgetStation(already) else onKeepStation(channel)
-            },
+            loadingMore = loadingMore,
         )
 
-        browsingCountry != null -> RowList(
-            heading = browsingCountry!!,
-            query = query,
-            onQueryChange = { query = it },
-            hint = stringResource(R.string.player_radio_find_town),
-            rows = placesHere
-                .filter { it.title.matches(query) }
-                .map { place ->
-                    Row3(place.title, plural(place.stationCount)) { browsingPlace = place }
-                },
-        )
-
-        browsing -> {
-            val matchingCountries = countries.filter { it.first.matches(query) }
-            // Typing a town's name on the country list finds the town. Nobody looking for
-            // Reykjavík wants to be told to think of Iceland first.
-            val matchingTowns = if (query.trim().length < 2) emptyList() else {
-                allPlaces
-                    .filter { it.stationCount > 0 && it.title.matches(query) }
-                    .sortedByDescending { it.stationCount }
-                    .take(40)
-            }
+        browsingCountry != null -> {
+            val country = browsingCountry!!
+            // The whole country first, then its regions; a country with no regions listed is
+            // just the first row.
+            val rows = listOf(RadioRegion(country, "", country.stationCount)) + regionsHere
             RowList(
-                heading = stringResource(R.string.player_radio_everywhere),
+                heading = country.shownName(),
                 query = query,
                 onQueryChange = { query = it },
-                hint = stringResource(R.string.player_radio_find_country_or_town),
-                rows = matchingCountries.map { (country, stations) ->
-                    Row3(country, plural(stations)) { browsingCountry = country }
-                } + matchingTowns.map { place ->
-                    Row3(place.title, place.country + " • " + plural(place.stationCount)) {
-                        browsingPlace = place
-                    }
-                },
+                hint = stringResource(R.string.player_radio_find_region),
+                rows = rows
+                    .filter { it.name.isBlank() || it.name.matches(query) }
+                    .map { region ->
+                        Row3(
+                            if (region.name.isBlank()) stringResource(R.string.player_radio_all_stations) else region.name,
+                            plural(region.stationCount),
+                        ) { browsingRegion = region }
+                    },
             )
         }
+
+        browsing -> RowList(
+            heading = stringResource(R.string.player_radio_everywhere),
+            query = query,
+            onQueryChange = { query = it },
+            hint = stringResource(R.string.player_radio_find_country),
+            rows = facetsByKind[RadioFacetKind.COUNTRY].orEmpty()
+                .filter { it.name.matches(query) }
+                .map { country -> Row3(country.shownName(), plural(country.stationCount)) { browsingCountry = country } },
+        )
 
         directoryFacet != null -> ChannelList(
             heading = directoryFacet!!.shownName(),
@@ -609,6 +594,10 @@ private fun MoreStationsRow(loading: Boolean, onMore: () -> Unit) {
 /** Languages and genres come lower-case from the directory; a list reads better capitalised. */
 private fun RadioFacet.shownName(): String = name.replaceFirstChar { it.titlecase() }
 
+/** A region by its own name, with its country; the whole country by the country's name. */
+private fun RadioRegion.shownName(): String =
+    if (name.isBlank()) country.shownName() else "$name, ${country.shownName()}"
+
 private fun RadioFacetKind.heading(): Int = when (this) {
     RadioFacetKind.COUNTRY -> R.string.player_radio_countries
     RadioFacetKind.LANGUAGE -> R.string.player_radio_languages
@@ -622,8 +611,8 @@ private fun RadioFacetKind.hint(): Int = when (this) {
 }
 
 /**
- * Radio Browser's three ways in. radio.garden's places answer "where"; these answer what a
- * place cannot: a language heard anywhere, or a kind of music.
+ * Radio Browser's three ways in, flat: a country, a language heard anywhere, or a kind of
+ * music, each straight to its stations.
  */
 @Composable
 private fun DirectoryHub(onPick: (RadioFacetKind) -> Unit) {
@@ -942,11 +931,11 @@ private fun RenameFolderPage(folder: String, onRename: (String) -> Unit) {
 }
 
 /**
- * A station radio.garden does not list, added by its stream's address and a name for it.
+ * A station the directory does not list, added by its stream's address and a name for it.
  *
  * The button checks before it keeps: the address is followed through any playlist file to the
  * stream and the stream is played, silently, until it is ready to sound - see [RadioAddress].
- * Only then is it kept, beside the stations kept from radio.garden and played the same way.
+ * Only then is it kept, beside the stations kept from the directory and played the same way.
  * Anything short of that is said plainly and nothing is kept.
  */
 @Composable
@@ -1041,12 +1030,11 @@ private fun launchSystemRadioApp(context: Context, packageName: String) {
 }
 
 /**
- * The search behind the magnifying glass: station names, towns, and postcodes.
+ * The search behind the magnifying glass: station names, genres, countries and postcodes.
  *
- * Three questions with one box, because they are the same question asked three ways. A name is
- * put to radio.garden's own index, which knows every station's title and every town's; a
- * postcode is turned into a point and answered with the towns nearest it, which is what
- * somebody typing a postcode means and what no amount of name matching would give them.
+ * One box for one question asked several ways. A name, a genre or a country is put to Radio
+ * Browser; a postcode is turned into a point and answered with the stations around it, which is
+ * what somebody typing a postcode means and what no amount of name matching would give them.
  */
 @Composable
 private fun RadioSearch(
@@ -1056,12 +1044,10 @@ private fun RadioSearch(
     searching: Boolean,
     searchedFor: String,
     results: RadioSearchResults,
-    nearby: List<RadioPlace>,
     keptIds: Set<String>,
     onPlay: (RadioChannel) -> Unit,
     onToggleFavourite: (RadioChannel) -> Unit,
-    onOpenPlace: (RadioPlace) -> Unit,
-    /** The next page of Radio Browser's answer; null when there is none (or radio.garden answered). */
+    /** The next page of Radio Browser's answer; null when there is none. */
     onMore: (() -> Unit)? = null,
     loadingMore: Boolean = false,
 ) {
@@ -1089,37 +1075,14 @@ private fun RadioSearch(
             return@PagedColumnMMD
         }
 
-        if (nearby.isNotEmpty()) {
+        if (results.channels.isNotEmpty()) {
             item {
                 TextMMD(
-                    text = stringResource(R.string.player_radio_near, searchedFor),
+                    text = if (results.nearby) stringResource(R.string.player_radio_near, searchedFor)
+                    else stringResource(R.string.player_radio_stations),
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-            }
-            items(nearby.size) { index ->
-                val place = nearby[index]
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenPlace(place) }
-                        .padding(vertical = 10.dp),
-                ) {
-                    TextMMD(place.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1)
-                    TextMMD(
-                        text = place.country + " • " + plural(place.stationCount),
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                    )
-                }
-                if (index != nearby.lastIndex) DottedRule(start = 0.dp)
-            }
-            return@PagedColumnMMD
-        }
-
-        if (results.channels.isNotEmpty()) {
-            item {
-                TextMMD(stringResource(R.string.player_radio_stations), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 8.dp))
             }
             items(results.channels.size) { index ->
                 val channel = results.channels[index]
@@ -1143,27 +1106,7 @@ private fun RadioSearch(
             }
         }
 
-        if (results.places.isNotEmpty()) {
-            item {
-                Spacer(Modifier.height(8.dp))
-                TextMMD(stringResource(R.string.player_radio_places), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 8.dp))
-            }
-            items(results.places.size) { index ->
-                val place = results.places[index]
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenPlace(place) }
-                        .padding(vertical = 10.dp),
-                ) {
-                    TextMMD(place.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 1)
-                    TextMMD(place.country, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                }
-                if (index != results.places.lastIndex) DottedRule(start = 0.dp)
-            }
-        }
-
-        if (searchedFor.isNotBlank() && results.channels.isEmpty() && results.places.isEmpty()) {
+        if (searchedFor.isNotBlank() && results.channels.isEmpty()) {
             item {
                 Spacer(Modifier.height(24.dp))
                 TextMMD(

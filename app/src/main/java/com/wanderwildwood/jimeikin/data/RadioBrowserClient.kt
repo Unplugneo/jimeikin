@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /** The three ways into Radio Browser's directory, and the list each is read from. */
@@ -13,6 +14,12 @@ enum class RadioFacetKind(val path: String) { COUNTRY("countries"), LANGUAGE("la
 /** One country, language or genre, and how many working stations it has. */
 data class RadioFacet(val kind: RadioFacetKind, val name: String, val code: String, val stationCount: Int)
 
+/**
+ * One state or region of a country, and how many working stations it has. An empty [name] is
+ * the whole country.
+ */
+data class RadioRegion(val country: RadioFacet, val name: String, val stationCount: Int)
+
 /** Where the next page of a Radio Browser list starts: the same question, further on. */
 data class RadioMore(val query: String, val order: String, val offset: Int)
 
@@ -20,13 +27,32 @@ data class RadioMore(val query: String, val order: String, val offset: Int)
 data class RadioStationPage(val channels: List<RadioChannel>, val more: RadioMore?)
 
 /**
- * Radio Browser (radio-browser.info), a community directory of stations, as a second source
- * behind radio.garden, and a second way in: by country, language or genre, where
- * radio.garden only knows places.
+ * What a search turned up: some stations, and where the next page is. [nearby] is true when
+ * the words were a postcode and the stations are the ones around it.
+ */
+data class RadioSearchResults(
+    val channels: List<RadioChannel>,
+    val more: RadioMore? = null,
+    val nearby: Boolean = false,
+)
+
+/** One station, as Radio Browser lists it. */
+data class RadioChannel(
+    val id: String,
+    val title: String,
+    val place: String,
+    val country: String,
+    /** The address the station plays from (`url_resolved`); what is stored when it is kept. */
+    val streamUrl: String,
+)
+
+/**
+ * Radio Browser (radio-browser.info), a community directory of stations with an open API meant
+ * for apps, and the only place this app looks stations up: by country and region, by language,
+ * by genre, by name, and by a postcode's surroundings.
  *
- * As a search it is asked only when radio.garden errors or finds nothing. A station found here is kept the
- * same way as any other: the `url_resolved` address is stored as the stream, so a kept station
- * depends on neither directory afterwards.
+ * A station that is kept stores its `url_resolved` address as the stream, so a kept station
+ * depends on the directory only to be found, never to be played.
  *
  * Servers are named in a fixed list and tried in turn. The documented way of finding them is a
  * DNS lookup, which does not work on every network, so it is not used. The "count a click" call
@@ -46,6 +72,10 @@ object RadioBrowser {
 
     /** Genres are tags anyone can add, so there are thousands; the most used are enough. */
     const val TAG_LIMIT = 300
+
+    /** How far around a postcode to look, and how far if that finds nothing. */
+    const val NEAR_KM = 50
+    const val FAR_KM = 250
 
     private const val BY_VOTES = "votes"
     private const val BY_CLICKS = "clickcount"
@@ -114,7 +144,7 @@ object RadioBrowser {
             .map { it(query) }
             .firstOrNull { it.channels.isNotEmpty() }
             ?: noPage
-        RadioSearchResults(emptyList(), found.channels, found.more)
+        RadioSearchResults(found.channels, found.more)
     }
 
     /** The next page of a list already showing. */
@@ -141,6 +171,105 @@ object RadioBrowser {
             else "country=${enc(facet.name)}&countryExact=true"
         RadioFacetKind.LANGUAGE -> "language=${enc(facet.name)}&languageExact=true"
         RadioFacetKind.GENRE -> "tag=${enc(facet.name)}&tagExact=true"
+    }
+
+    /** A country's states or regions, the fullest first; may be empty for a country that has none listed. */
+    suspend fun regions(country: RadioFacet): List<RadioRegion> = withContext(Dispatchers.IO) {
+        val name = enc(country.name).replace("+", "%20")
+        get("states/$name?hidebroken=true&order=stationcount&reverse=true")
+            ?.let { parseRegions(country, it) }
+            ?: emptyList()
+    }
+
+    /** The first page of a region's stations (or the whole country's), the most listened to first. */
+    suspend fun stationsIn(region: RadioRegion): RadioStationPage = withContext(Dispatchers.IO) {
+        page(RadioMore(regionQuery(region), BY_CLICKS, 0))
+    }
+
+    /** The station search that lists one region's stations, matched exactly. */
+    fun regionQuery(region: RadioRegion): String {
+        val country = facetQuery(region.country)
+        return if (region.name.isBlank()) country else "$country&state=${enc(region.name)}&stateExact=true"
+    }
+
+    /**
+     * Radio Browser's states, kept to the country asked for (the lookup matches on a part of the
+     * name, so "Guinea" would also bring Papua New Guinea's), the fullest first. A state whose
+     * name is empty or only a number is left out.
+     */
+    fun parseRegions(country: RadioFacet, json: String): List<RadioRegion> {
+        val array = try { JSONArray(json) } catch (e: Exception) { return emptyList() }
+        val byKey = LinkedHashMap<String, RadioRegion>()
+        for (i in 0 until array.length()) {
+            val o = array.optJSONObject(i) ?: continue
+            val name = o.optString("name").trim()
+            val count = o.optInt("stationcount", 0)
+            if (name.isEmpty() || count <= 0) continue
+            val same = if (country.code.length == 2) o.optString("countrycode").equals(country.code, ignoreCase = true)
+            else o.optString("country").equals(country.name, ignoreCase = true)
+            if (!same) continue
+            val key = name.lowercase()
+            val had = byKey[key]
+            if (had == null || had.stationCount < count) byKey[key] = RadioRegion(country, name, count)
+        }
+        return byKey.values.sortedByDescending { it.stationCount }
+    }
+
+    /** Stations within [NEAR_KM] of a point, or within [FAR_KM] if there are none that close. */
+    suspend fun near(latitude: Double, longitude: Double): RadioStationPage = withContext(Dispatchers.IO) {
+        var found = noPage
+        for (km in listOf(NEAR_KM, FAR_KM)) {
+            found = page(RadioMore(geoQuery(latitude, longitude, km), BY_CLICKS, 0))
+            if (found.channels.isNotEmpty()) break
+        }
+        found
+    }
+
+    fun geoQuery(latitude: Double, longitude: Double, km: Int): String =
+        String.format(java.util.Locale.US, "geo_lat=%.4f&geo_long=%.4f&geo_distance=%d", latitude, longitude, km * 1000)
+
+    /**
+     * What was typed in the search box. A postcode (five digits, or a Canadian one) is turned into a
+     * point and answered with the stations around it; anything else, or a postcode nobody could
+     * place, is searched as a name, a genre or a country.
+     */
+    suspend fun searchOrNear(query: String): RadioSearchResults {
+        val point = locatePostcode(query)
+        if (point != null) {
+            val here = near(point.first, point.second)
+            if (here.channels.isNotEmpty()) return RadioSearchResults(here.channels, here.more, nearby = true)
+        }
+        return search(query)
+    }
+
+    /**
+     * A postcode turned into a point, by zippopotam.us - a free lookup with no key and no
+     * account. It is asked for nothing but the postcode typed, and only when what was typed
+     * looks like one.
+     */
+    suspend fun locatePostcode(code: String): Pair<Double, Double>? = withContext(Dispatchers.IO) {
+        val trimmed = code.trim()
+        val country = when {
+            trimmed.matches(Regex("\\d{5}")) -> "us"
+            trimmed.matches(Regex("[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d")) -> "ca"
+            else -> return@withContext null
+        }
+        try {
+            val request = Request.Builder()
+                .url("https://api.zippopotam.us/$country/${enc(trimmed).replace("+", "%20")}")
+                .header("User-Agent", userAgent)
+                .build()
+            http.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return@use null
+                val place = JSONObject(response.body?.string() ?: return@use null)
+                    .getJSONArray("places").getJSONObject(0)
+                place.getString("latitude").toDouble() to place.getString("longitude").toDouble()
+            }
+        } catch (e: Exception) {
+            // The kind of failure only: the postcode typed does not belong in the system log.
+            android.util.Log.w("RadioBrowser", "postcode lookup failed: ${e.javaClass.simpleName}")
+            null
+        }
     }
 
     /**
@@ -201,19 +330,5 @@ object RadioBrowser {
                 streamUrl = stream,
             )
         }
-    }
-
-    /**
-     * radio.garden first; Radio Browser only when it comes back empty or throws. Kept apart from
-     * the two clients so the order can be tested without a network.
-     */
-    suspend fun searchWithFallback(
-        query: String,
-        primary: suspend (String) -> RadioSearchResults,
-        fallback: suspend (String) -> RadioSearchResults,
-    ): RadioSearchResults {
-        val first = try { primary(query) } catch (e: Exception) { null }
-        if (first != null && (first.channels.isNotEmpty() || first.places.isNotEmpty())) return first
-        return try { fallback(query) } catch (e: Exception) { first ?: RadioSearchResults(emptyList(), emptyList()) }
     }
 }

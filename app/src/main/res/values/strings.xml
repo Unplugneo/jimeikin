@@ -223,7 +223,6 @@
     <string name="main_server_not_connected">Not connected</string>
 
     <!-- Radio (snackbars) -->
-    <string name="main_station_no_stream">That station would not give a stream</string>
     <!-- %1$s is a radio station's name -->
     <string name="main_station_kept">Kept \"%1$s\"</string>
 
@@ -400,10 +399,10 @@
 
     <!-- Radio screen -->
     <string name="player_radio_reading_list">Reading the list…</string>
-    <string name="player_radio_find_town">Find a town</string>
     <!-- Radio: heading over the list of every country -->
     <string name="player_radio_everywhere">Everywhere</string>
-    <string name="player_radio_find_country_or_town">Find a country or a town</string>
+    <string name="player_radio_find_region">Find a region</string>
+    <string name="player_radio_all_stations">All stations</string>
     <string name="player_radio_favorite_hold_to_remove">A favorite — hold to remove</string>
     <string name="player_radio_hold_to_add">Hold to add to favorites</string>
     <!-- Radio: how many stations a country or town has -->
@@ -419,7 +418,7 @@
     <string name="player_radio_by_kind_subtitle">From Radio Browser, the most listened to first</string>
     <string name="player_radio_directory">Radio Browser</string>
     <string name="player_radio_countries">Countries</string>
-    <string name="player_radio_countries_subtitle">A whole country\'s stations at once, not town by town</string>
+    <string name="player_radio_countries_subtitle">A whole country\'s stations at once, not region by region</string>
     <string name="player_radio_languages">Languages</string>
     <string name="player_radio_languages_subtitle">Stations speaking or singing in one language, wherever they are</string>
     <string name="player_radio_genres">Genres</string>
@@ -457,7 +456,7 @@
     <string name="player_radio_folder_rename_label">Folder name</string>
     <string name="player_radio_folder_rename">Rename</string>
     <string name="player_radio_favorites_hint">Hold a station anywhere in this app to put it here.</string>
-    <string name="player_radio_search_label">Station, town or postal code</string>
+    <string name="player_radio_search_label">Station, genre or postal code</string>
     <string name="player_radio_searching">Looking…</string>
     <!-- Radio search: heading over the towns nearest a postcode; %1$s is what was typed -->
     <string name="player_radio_near">Near %1$s</string>
@@ -466,7 +465,6 @@
     <!-- Radio search: shown for a station whose town and country are both unknown -->
     <string name="player_radio_somewhere">Somewhere</string>
     <!-- Radio search: heading over matching towns -->
-    <string name="player_radio_places">Places</string>
     <!-- Radio search: no results; %1$s is what was typed -->
     <string name="player_radio_nothing_for">Nothing for \"%1$s\"</string>
 
@@ -880,11 +878,11 @@
     <string name="about_write_to">Write to %1$s</string>
     <string name="about_no_mail_app">No email app is installed. The address is %1$s.</string>
     <string name="privacy_who_title">Who we are</string>
-    <string name="privacy_who">This app is made by wander wildwood, an independent developer: one person, not a company. That makes wander wildwood the data controller for anything the app itself handles, and that is very little: what you put in stays on this phone unless you send it somewhere yourself. The only things that go out are the requests described above: requests for stations and their streams to radio.garden; the words of a radio search to Radio Browser; a ZIP or postal code to Zippopotam.us; and requests to your own music server, if you add one. Nothing comes to the developer.</string>
+    <string name="privacy_who">This app is made by wander wildwood, an independent developer: one person, not a company. That makes wander wildwood the data controller for anything the app itself handles, and that is very little: what you put in stays on this phone unless you send it somewhere yourself. The only things that go out are the requests described above: the words of a radio search, or the country, language or genre you browse, to Radio Browser; a ZIP or postal code to Zippopotam.us; and requests to your own music server, if you add one. Nothing comes to the developer.</string>
     <string name="privacy_contact_title">How to contact us</string>
     <string name="privacy_contact">Write to email@wanderthe.dev, about your data or anything else.</string>
     <string name="privacy_rights_title">Your rights</string>
-    <string name="privacy_rights">Under the GDPR you can ask to see the data held about you, to have it corrected or deleted, to limit or object to its use, to take a copy with you, to withdraw consent, and to complain to a data protection authority. Since the app keeps what it stores only on your phone, you can do most of this yourself: remove songs, playlists and stations in the app, save your playlists and stations with Save a backup, delete downloaded songs in Music/Music Box (ordinary files that stay after an uninstall), clear the app\'s data in Android\'s settings, or uninstall the app. What radio.garden, Radio Browser and Zippopotam.us receive is covered by their own privacy policies. A server of your own is yours: what it keeps is up to you.</string>
+    <string name="privacy_rights">Under the GDPR you can ask to see the data held about you, to have it corrected or deleted, to limit or object to its use, to take a copy with you, to withdraw consent, and to complain to a data protection authority. Since the app keeps what it stores only on your phone, you can do most of this yourself: remove songs, playlists and stations in the app, save your playlists and stations with Save a backup, delete downloaded songs in Music/Music Box (ordinary files that stay after an uninstall), clear the app\'s data in Android\'s settings, or uninstall the app. What Radio Browser and Zippopotam.us receive is covered by their own privacy policies. A server of your own is yours: what it keeps is up to you.</string>
     <!-- /shared-about -->
     <string name="about_open_drawer">Open %1$s</string>
     <string name="about_close_drawer">Close %1$s</string>
