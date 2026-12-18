@@ -134,6 +134,7 @@ import com.wanderwildwood.jimeikin.ui.PlaylistItem
 import com.wanderwildwood.jimeikin.ui.PlaylistUiModel
 import com.wanderwildwood.jimeikin.ui.PlaylistsScreen
 import com.wanderwildwood.jimeikin.ui.RadioScreen
+import com.wanderwildwood.jimeikin.ui.PlayOnDialog
 import com.wanderwildwood.jimeikin.ui.SearchScreen
 import com.wanderwildwood.jimeikin.ui.SettingsScreen
 import com.wanderwildwood.jimeikin.ui.SongUiModel
@@ -303,6 +304,9 @@ fun CalmMusic(
     // A dropped station being asked for again: "Reconnecting…" where "Live" was (RejoinBudget).
     val reconnecting by PlaybackService.reconnecting.collectAsState()
     val sleepMinutesLeft by PlaybackService.sleepMinutesLeft.collectAsState()
+    // A station sent to a speaker on the home network (DlnaCast), and the choice of where.
+    val playingOn by com.wanderwildwood.jimeikin.data.DlnaCast.playingOn.collectAsState()
+    var showPlayOn by remember { mutableStateOf(false) }
     val isQueueRestored by viewModel.isQueueRestored.collectAsState()
     val downloadQueue = app.downloadQueue
     val downloadStatuses by downloadQueue.items.collectAsState()
@@ -3146,6 +3150,8 @@ fun CalmMusic(
                 isReconnecting = song.sourceType == "RADIO" && reconnecting,
                 sleepMinutesLeft = sleepMinutesLeft,
                 onSleepChoose = { minutes -> PlaybackService.setSleepTimer(minutes) },
+                playingOnName = if (song.sourceType == "RADIO") playingOn?.name else null,
+                onPlayOnClick = if (song.sourceType == "RADIO") ({ showPlayOn = true }) else null,
                 player = if (isLocalVideo) localMediaController else null,
                 // Not for a YouTube song already downloaded from somewhere else - a search,
                 // an album page - and playing here from YouTube's listing.
@@ -3198,6 +3204,43 @@ fun CalmMusic(
                 sourceType = song.sourceType,
                 streamResolverLabel = if (song.sourceType == "ONLINE_SEARCH") overlayState.streamResolverLabel else null,
             )
+
+            if (showPlayOn && song.sourceType == "RADIO") {
+                PlayOnDialog(
+                    playingOn = playingOn,
+                    onPick = { speaker ->
+                        showPlayOn = false
+                        val stream = song.audioUri
+                        val stationName = names?.songTitle(song.id) ?: song.title
+                        libraryScope.launch {
+                            // The phone goes quiet first, so the two never play at once; if the
+                            // speaker will not take the station, the phone carries on.
+                            val wasPlaying = localMediaController?.isPlaying == true
+                            localMediaController?.pause()
+                            val taken = stream != null &&
+                                com.wanderwildwood.jimeikin.data.DlnaCast.play(speaker, stream, stationName)
+                            if (!taken) {
+                                if (wasPlaying) localMediaController?.play()
+                                snackbarHostState.showSnackbar(
+                                    message = context.getString(R.string.play_on_failed, speaker.name),
+                                    withDismissAction = false,
+                                    duration = SnackbarDurationMMD.Short,
+                                )
+                            }
+                        }
+                    },
+                    onThisPhone = {
+                        showPlayOn = false
+                        if (playingOn != null) {
+                            libraryScope.launch {
+                                com.wanderwildwood.jimeikin.data.DlnaCast.stop()
+                                localMediaController?.play()
+                            }
+                        }
+                    },
+                    onDismiss = { showPlayOn = false },
+                )
+            }
 
             if (showUpNext) {
                 BackHandler {

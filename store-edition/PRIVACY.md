@@ -30,6 +30,7 @@ From `app/src/main/AndroidManifest.xml`:
 
 - `INTERNET`: for radio and your music server.
 - `ACCESS_NETWORK_STATE`: the app uses it to know whether the phone is online, and to notice when the network comes back, so a radio station whose stream dropped can carry on.
+- `CHANGE_WIFI_MULTICAST_STATE`: for the few seconds the app looks for speakers on your home network under **Play on**, so the Wi-Fi does not drop the speakers' answers.
 - `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`: so music keeps playing with the screen off.
 - `FOREGROUND_SERVICE_DATA_SYNC`: the kind of service the downloader is. It runs only while songs you asked for are arriving, with a notification and a Stop button.
 - `WAKE_LOCK`: so playback and downloads are not interrupted.
@@ -59,6 +60,7 @@ Hosts contacted:
 - **Radio Browser** (`de1.api.radio-browser.info`, `de2.api.radio-browser.info`, `all.api.radio-browser.info`): when you browse stations by country, language or genre, and when a radio search finds nothing on radio.garden, or radio.garden cannot be reached. What you typed in the search, or the country, language or genre you opened, is sent, with the app's name and version. Nothing is sent about what you play.
 - **A station you add by its address**: when you add it (it is played once, silently, to check it) and whenever you play it. Its audio comes from the broadcaster's own stream server.
 - **api.zippopotam.us**: when you type a US ZIP code or a Canadian postal code into the radio search, to turn it into a place. Only what you typed is sent.
+- **A speaker on your home network**: only when you open **Play on** for a radio station. The app asks the home network which speakers can play (an SSDP search, which stays on the home network) and reads each answering speaker's description of itself. When you choose one, that speaker is sent the station's stream address and name, and it then fetches the stream from the station itself.
 - **Your own music server**: whichever Navidrome or other Subsonic server, or Jellyfin server, you configure, at the address you type, and no other host. Each request carries your sign-in to it: a salted hash of the password for Subsonic (or the password itself for a server that asks for it, as above), the access token for Jellyfin. Jellyfin is sent the password once, when you connect. With a Navidrome or other Subsonic server, your favorite radio stations are kept the same as the server's own radio list: each station's name and stream address go to the server, and the server's stations come back. This happens when the Radio tab opens, after you keep or remove a station, and when you pull the station list down. Folders stay on the phone.
 
 On the phone: with Glance (`com.wanderwildwood.hitome`, the author's lock-screen app) installed, and Settings, "Show what is playing in Glance", turned on (it is off to begin with), the song playing is handed to Glance, and only to Glance, to show on the lock screen, where anyone holding the phone can read it.

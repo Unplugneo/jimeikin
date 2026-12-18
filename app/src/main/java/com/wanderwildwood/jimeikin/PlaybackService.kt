@@ -208,7 +208,8 @@ class PlaybackService : MediaSessionService() {
             player?.volume = 1f
             sleepEndsAt = null
             _sleepMinutesLeft.value = null
-            sleepDone?.invoke()
+            // A station sent to a speaker goes quiet too.
+            com.wanderwildwood.jimeikin.data.DlnaCast.stopSoon()
             return
         }
         player?.volume = clock.volumeAt(now)
@@ -264,10 +265,6 @@ class PlaybackService : MediaSessionService() {
         val sleepMinutesLeft: StateFlow<Int?> = _sleepMinutesLeft
 
         private var running: java.lang.ref.WeakReference<PlaybackService>? = null
-
-        /** Also told when the timer runs out, for whatever else is sounding (a speaker cast to). */
-        @Volatile
-        var sleepDone: (() -> Unit)? = null
 
         /** Sets the sleep timer to [minutes] from now, or turns it off with null. Main thread. */
         fun setSleepTimer(minutes: Int?) {
@@ -347,6 +344,9 @@ class PlaybackService : MediaSessionService() {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
                 if (isPlaying) {
+                    // One place sound comes from: the phone playing again takes a station back
+                    // from a speaker it was sent to.
+                    com.wanderwildwood.jimeikin.data.DlnaCast.stopSoon()
                     rejoin.playing(android.os.SystemClock.elapsedRealtime())
                     gaveUpOn = null
                     stopRejoining()

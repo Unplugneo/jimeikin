@@ -80,6 +80,10 @@ fun NowPlayingScreen(
     sleepMinutesLeft: Int? = null,
     /** Sets the sleep timer (minutes, or null for off); null hides the control. */
     onSleepChoose: ((Int?) -> Unit)? = null,
+    /** The speaker on the home network a station was sent to, or null while the phone plays it. */
+    playingOnName: String? = null,
+    /** Opens the choice of where a station plays; null hides it (anything but a station). */
+    onPlayOnClick: (() -> Unit)? = null,
     player: Player? = null,
     canDownload: Boolean = false,
     isDownloadInProgress: Boolean = false,
@@ -284,6 +288,19 @@ fun NowPlayingScreen(
                 }
             }
 
+            // Where a station plays: here, or on a speaker on the home network.
+            if (onPlayOnClick != null) {
+                Spacer(modifier = Modifier.width(24.dp))
+                TextMMD(
+                    text = stringResource(R.string.player_play_on),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clickable(onClick = onPlayOnClick)
+                        .padding(vertical = 8.dp),
+                )
+            }
+
             Spacer(modifier = Modifier.weight(1f))
 
             val isLocal = sourceType == "LOCAL_FILE" ||
@@ -386,7 +403,13 @@ fun NowPlayingScreen(
         // reads as something broken rather than as something live.
         if (isLive) {
             TextMMD(
-                text = stringResource(if (isReconnecting) R.string.player_reconnecting else R.string.player_live),
+                text = when {
+                    playingOnName != null -> stringResource(R.string.player_live_on, playingOnName)
+                    isReconnecting -> stringResource(R.string.player_reconnecting)
+                    else -> stringResource(R.string.player_live)
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge,
                 lineHeight = 24.sp,
                 fontWeight = FontWeight.Bold,
