@@ -16,6 +16,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
@@ -92,6 +93,94 @@ class PlaybackService : MediaSessionService() {
         gapLock?.takeIf { it.isHeld }?.release()
     }
 
+    // A live station whose stream dropped is asked for again here (RejoinBudget), and the
+    // screen is told it is reconnecting instead of being shown the error.
+    private var exo: ExoPlayer? = null
+    private val rejoin = com.wanderwildwood.jimeikin.playback.RejoinBudget()
+    private var rejoinMediaId: String? = null
+    private var gaveUpOn: String? = null
+    private var gaveUpAt: Long? = null
+    private val rejoinRun = Runnable { tryRejoin() }
+    private var networkCallback: android.net.ConnectivityManager.NetworkCallback? = null
+
+    /** True when the drop was taken quietly and a rejoin is on its way; false to say it. */
+    private fun quietlyRejoin(player: Player, error: PlaybackException): Boolean {
+        val id = player.currentMediaItem?.mediaId
+        val status = generateSequence<Throwable>(error) { it.cause }
+            .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()?.responseCode
+        if (!isRadio(id) || !player.playWhenReady ||
+            !com.wanderwildwood.jimeikin.playback.RejoinBudget.countsAsDrop(error.errorCode, status)
+        ) {
+            stopRejoining()
+            return false
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        val gap = rejoin.next(now)
+        if (gap == null) {
+            stopRejoining()
+            gaveUpOn = id
+            gaveUpAt = now
+            return false
+        }
+        rejoinMediaId = id
+        _reconnecting.value = true
+        placeTicker.removeCallbacks(rejoinRun)
+        placeTicker.postDelayed(rejoinRun, gap)
+        return true
+    }
+
+    private fun tryRejoin() {
+        val player = exo ?: return stopRejoining()
+        if (player.currentMediaItem?.mediaId != rejoinMediaId || !player.playWhenReady ||
+            player.playbackState != Player.STATE_IDLE
+        ) {
+            return stopRejoining()
+        }
+        // From the station's now, not from where the dropped stream had got to.
+        player.seekToDefaultPosition()
+        player.prepare()
+    }
+
+    private fun stopRejoining() {
+        placeTicker.removeCallbacks(rejoinRun)
+        rejoinMediaId = null
+        _reconnecting.value = false
+    }
+
+    /** The phone is on a network again: a station waiting to rejoin, or given up on lately, comes back. */
+    private fun onNetworkBack() {
+        val player = exo ?: return
+        val id = player.currentMediaItem?.mediaId ?: return
+        if (_reconnecting.value && id == rejoinMediaId) {
+            placeTicker.removeCallbacks(rejoinRun)
+            tryRejoin()
+            return
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (id == gaveUpOn && player.playbackState == Player.STATE_IDLE && player.playerError != null &&
+            com.wanderwildwood.jimeikin.playback.RejoinBudget.rejoinOnNetwork(now, gaveUpAt)
+        ) {
+            gaveUpOn = null
+            rejoin.reset()
+            player.seekToDefaultPosition()
+            player.prepare()
+            player.play()
+        }
+    }
+
+    private fun watchNetwork() {
+        val cm = getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                placeTicker.post { onNetworkBack() }
+            }
+        }
+        runCatching { cm.registerDefaultNetworkCallback(callback) }
+            .onSuccess { networkCallback = callback }
+            .onFailure { android.util.Log.w("PlaybackService", "cannot watch the network: ${it.javaClass.simpleName}") }
+    }
+
     private fun keepSpot(player: Player) {
         val id = player.currentMediaItem?.mediaId?.takeIf { it.isNotEmpty() } ?: return
         val at = if (player.isCurrentMediaItemLive) 0L else player.currentPosition
@@ -131,6 +220,11 @@ class PlaybackService : MediaSessionService() {
         fun registerErrorCallback(callback: ((PlaybackException) -> Unit)?) {
             errorCallback = callback
         }
+
+        private val _reconnecting = MutableStateFlow(false)
+
+        /** True while a dropped station is being asked for again; see [RejoinBudget]. */
+        val reconnecting: StateFlow<Boolean> = _reconnecting
     }
 
     @OptIn(UnstableApi::class)
@@ -165,14 +259,27 @@ class PlaybackService : MediaSessionService() {
         player.setAudioAttributes(audioAttributes, true)
 
         player.setHandleAudioBecomingNoisy(true)
+        exo = player
+        watchNetwork()
 
         // The equalizer chosen under Settings -> Sound, laid over this player's sound.
         com.wanderwildwood.jimeikin.playback.SoundShaping.attach(this, player.audioSessionId)
 
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
-                errorCallback?.invoke(error)
                 super.onPlayerError(error)
+                if (quietlyRejoin(player, error)) return
+                errorCallback?.invoke(error)
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                super.onPlayWhenReadyChanged(playWhenReady, reason)
+                // Paused, by the listener or after the error was said: nothing rejoins on its own
+                // until the network comes back (onNetworkBack) or play is pressed.
+                if (!playWhenReady) {
+                    stopRejoining()
+                    rejoin.reset()
+                }
             }
 
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
@@ -187,6 +294,11 @@ class PlaybackService : MediaSessionService() {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 super.onIsPlayingChanged(isPlaying)
+                if (isPlaying) {
+                    rejoin.playing(android.os.SystemClock.elapsedRealtime())
+                    gaveUpOn = null
+                    stopRejoining()
+                }
                 (application as? CalmMusic)?.playbackStateManager?.updatePlaybackStatus(isPlaying)
                 // Where the player stopped, for a play button pressed after the app is closed
                 // (playback/Resumption). A change of song keeps it too (onMediaItemTransition).
@@ -210,6 +322,9 @@ class PlaybackService : MediaSessionService() {
 
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                 super.onMediaItemTransition(mediaItem, reason)
+                stopRejoining()
+                rejoin.reset()
+                gaveUpOn = null
                 keepSpot(player)
                 // Played through into the next file, or round again: the one before is finished.
                 val places = (application as? CalmMusic)?.resumePlaces
@@ -605,6 +720,12 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         placeTicker.removeCallbacks(placeTick)
+        stopRejoining()
+        networkCallback?.let { cb ->
+            runCatching { getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) }
+        }
+        networkCallback = null
+        exo = null
         releaseGapLock()
         mediaSession?.player?.let { keepPlace(it, settle = true) }
         _activeSession.value = null

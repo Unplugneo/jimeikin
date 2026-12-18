@@ -73,6 +73,8 @@ fun NowPlayingScreen(
     onAlbumClick: (() -> Unit)? = null,
     isVideo: Boolean = false,
     isLive: Boolean = false,
+    /** A live station's stream dropped and is being asked for again (RejoinBudget). */
+    isReconnecting: Boolean = false,
     player: Player? = null,
     canDownload: Boolean = false,
     isDownloadInProgress: Boolean = false,
@@ -356,7 +358,7 @@ fun NowPlayingScreen(
         // reads as something broken rather than as something live.
         if (isLive) {
             TextMMD(
-                text = stringResource(R.string.player_live),
+                text = stringResource(if (isReconnecting) R.string.player_reconnecting else R.string.player_live),
                 style = MaterialTheme.typography.bodyLarge,
                 lineHeight = 24.sp,
                 fontWeight = FontWeight.Bold,

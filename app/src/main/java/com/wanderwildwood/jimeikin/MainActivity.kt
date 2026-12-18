@@ -300,6 +300,8 @@ fun CalmMusic(
 
     val viewModel: CalmMusicViewModel = viewModel(factory = CalmMusicViewModel.factory(app))
     val playbackState by viewModel.playbackState.collectAsState()
+    // A dropped station being asked for again: "Reconnecting…" where "Live" was (RejoinBudget).
+    val reconnecting by PlaybackService.reconnecting.collectAsState()
     val isQueueRestored by viewModel.isQueueRestored.collectAsState()
     val downloadQueue = app.downloadQueue
     val downloadStatuses by downloadQueue.items.collectAsState()
@@ -3140,6 +3142,7 @@ fun CalmMusic(
                 },
                 isVideo = isLocalVideo,
                 isLive = song.sourceType == "RADIO",
+                isReconnecting = song.sourceType == "RADIO" && reconnecting,
                 player = if (isLocalVideo) localMediaController else null,
                 // Not for a YouTube song already downloaded from somewhere else - a search,
                 // an album page - and playing here from YouTube's listing.

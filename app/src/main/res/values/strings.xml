@@ -271,6 +271,7 @@
     <string name="player_streaming">Streaming</string>
     <!-- Now Playing: shown in place of the seek bar for a radio stream -->
     <string name="player_live">Live</string>
+    <string name="player_reconnecting">Reconnecting…</string>
 
     <!-- Now Playing: transport buttons (spoken descriptions) -->
     <string name="player_previous_song">Previous song</string>
