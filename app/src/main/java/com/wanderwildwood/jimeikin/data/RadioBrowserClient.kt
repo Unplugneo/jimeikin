@@ -176,7 +176,7 @@ object RadioBrowser {
     /** A country's states or regions, the fullest first; may be empty for a country that has none listed. */
     suspend fun regions(country: RadioFacet): List<RadioRegion> = withContext(Dispatchers.IO) {
         val name = enc(country.name).replace("+", "%20")
-        get("states/$name?hidebroken=true&order=stationcount&reverse=true")
+        get("states/$name/?hidebroken=true&order=stationcount&reverse=true")
             ?.let { parseRegions(country, it) }
             ?: emptyList()
     }
