@@ -45,6 +45,9 @@ import com.wanderwildwood.jimeikin.data.ArtistNames
 import com.wanderwildwood.jimeikin.data.RadioAddress
 import com.wanderwildwood.jimeikin.data.RadioChannel
 import com.wanderwildwood.jimeikin.data.RadioBrowser
+import com.wanderwildwood.jimeikin.data.RadioFacet
+import com.wanderwildwood.jimeikin.data.RadioFacetKind
+import com.wanderwildwood.jimeikin.data.RadioMore
 import com.wanderwildwood.jimeikin.data.RadioGarden
 import com.wanderwildwood.jimeikin.data.RadioPlace
 import com.wanderwildwood.jimeikin.data.RadioSearchResults
@@ -101,6 +104,17 @@ fun RadioScreen(
     var browsing by remember { mutableStateOf(false) }
     var addingByAddress by remember { mutableStateOf(false) }
 
+    // Radio Browser's directory, the second way in: a page of three (country, language, genre),
+    // the list of one of them, and one country's, language's or genre's stations. Each list is
+    // read once a visit; the stations come forty at a time, the next forty on asking.
+    var directoryOpen by remember { mutableStateOf(false) }
+    var directoryKind by remember { mutableStateOf<RadioFacetKind?>(null) }
+    var directoryFacet by remember { mutableStateOf<RadioFacet?>(null) }
+    var facetsByKind by remember { mutableStateOf<Map<RadioFacetKind, List<RadioFacet>>>(emptyMap()) }
+    var directoryChannels by remember { mutableStateOf<List<RadioChannel>>(emptyList()) }
+    var directoryMore by remember { mutableStateOf<RadioMore?>(null) }
+    var loadingMore by remember { mutableStateOf(false) }
+
     // Favourites in folders: the folder open, the favourite whose hold asked where it goes, and
     // the folder whose hold asked for a new name. Each is a page of its own, as Add by address is.
     var openFolder by rememberSaveable { mutableStateOf<String?>(null) }
@@ -122,7 +136,7 @@ fun RadioScreen(
     var searching by remember { mutableStateOf(false) }
     var searchedFor by remember { mutableStateOf("") }
 
-    BackHandler(enabled = browsing || searchOpen || addingByAddress || holding != null || renaming != null || openFolder != null) {
+    BackHandler(enabled = browsing || searchOpen || addingByAddress || holding != null || renaming != null || openFolder != null || directoryOpen) {
         when {
             holding != null -> holding = null
             renaming != null -> renaming = null
@@ -131,6 +145,9 @@ fun RadioScreen(
             browsingCountry != null && !searchOpen -> browsingCountry = null
             searchOpen -> onSearchOpenChange(false)
             browsing -> browsing = false
+            directoryFacet != null -> directoryFacet = null
+            directoryKind != null -> directoryKind = null
+            directoryOpen -> directoryOpen = false
             else -> openFolder = null
         }
     }
@@ -205,6 +222,27 @@ fun RadioScreen(
         }
     }
 
+    LaunchedEffect(directoryKind) {
+        val kind = directoryKind
+        query = ""
+        if (kind != null && facetsByKind[kind].isNullOrEmpty()) {
+            loading = true
+            facetsByKind = facetsByKind + (kind to RadioBrowser.facets(kind))
+            loading = false
+        }
+    }
+
+    LaunchedEffect(directoryFacet) {
+        val facet = directoryFacet
+        if (facet != null) {
+            loading = true
+            val page = RadioBrowser.stationsFor(facet)
+            directoryChannels = page.channels
+            directoryMore = page.more
+            loading = false
+        }
+    }
+
     if (loading) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             TextMMD(stringResource(R.string.player_radio_reading_list), style = MaterialTheme.typography.titleSmall)
@@ -249,6 +287,20 @@ fun RadioScreen(
                 if (already != null) onForgetStation(already) else onKeepStation(channel)
             },
             onOpenPlace = { place -> browsingPlace = place },
+            onMore = searchResults.more?.let { more ->
+                {
+                    if (!loadingMore) scope.launch {
+                        loadingMore = true
+                        val page = RadioBrowser.more(more)
+                        searchResults = searchResults.copy(
+                            channels = RadioBrowser.append(searchResults.channels, page.channels),
+                            more = page.more,
+                        )
+                        loadingMore = false
+                    }
+                }
+            },
+            loadingMore = loadingMore,
         )
         return
     }
@@ -263,9 +315,18 @@ fun RadioScreen(
         return
     }
 
+    val playChannel = { channel: RadioChannel ->
+        if (isAppPlaying) onPausePlayback()
+        onPlayChannel(channel)
+    }
+    val toggleFavourite = { channel: RadioChannel ->
+        val already = keptStations.firstOrNull { it.id == channel.id }
+        if (already != null) onForgetStation(already) else onKeepStation(channel)
+    }
+
     when {
         browsingPlace != null -> ChannelList(
-            place = browsingPlace!!,
+            heading = browsingPlace!!.title,
             channels = channelsHere,
             keptIds = keptStations.map { it.id }.toSet(),
             onPlay = { channel ->
@@ -315,6 +376,39 @@ fun RadioScreen(
             )
         }
 
+        directoryFacet != null -> ChannelList(
+            heading = directoryFacet!!.shownName(),
+            channels = directoryChannels,
+            keptIds = keptStations.map { it.id }.toSet(),
+            onPlay = playChannel,
+            onToggleFavourite = toggleFavourite,
+            showWhere = true,
+            onMore = directoryMore?.let { more ->
+                {
+                    if (!loadingMore) scope.launch {
+                        loadingMore = true
+                        val page = RadioBrowser.more(more)
+                        directoryChannels = RadioBrowser.append(directoryChannels, page.channels)
+                        directoryMore = page.more
+                        loadingMore = false
+                    }
+                }
+            },
+            loadingMore = loadingMore,
+        )
+
+        directoryKind != null -> RowList(
+            heading = stringResource(directoryKind!!.heading()),
+            query = query,
+            onQueryChange = { query = it },
+            hint = stringResource(directoryKind!!.hint()),
+            rows = facetsByKind[directoryKind!!].orEmpty()
+                .filter { it.name.matches(query) }
+                .map { facet -> Row3(facet.shownName(), plural(facet.stationCount)) { directoryFacet = facet } },
+        )
+
+        directoryOpen -> DirectoryHub(onPick = { directoryKind = it })
+
         else -> RadioHome(
             keptStations = keptStations,
             folders = folders,
@@ -329,6 +423,7 @@ fun RadioScreen(
                 onPlayStation(station)
             },
             onBrowse = { browsing = true },
+            onDirectory = { directoryOpen = true },
             onAddByAddress = { addingByAddress = true },
             onOpenTuner = {
                 tunerPackage?.let { pkg ->
@@ -444,11 +539,16 @@ private fun RowList(
 
 @Composable
 private fun ChannelList(
-    place: RadioPlace,
+    heading: String,
     channels: List<RadioChannel>,
     keptIds: Set<String>,
     onPlay: (RadioChannel) -> Unit,
     onToggleFavourite: (RadioChannel) -> Unit,
+    /** Each station's town and country under its name: for lists that are not one town's. */
+    showWhere: Boolean = false,
+    /** Fetches the next page; null when there is none. */
+    onMore: (() -> Unit)? = null,
+    loadingMore: Boolean = false,
 ) {
     if (channels.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -461,18 +561,100 @@ private fun ChannelList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
         item {
-            TextMMD(place.title, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 8.dp))
+            TextMMD(heading, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 8.dp))
         }
         items(channels.size) { index ->
             val channel = channels[index]
             StationRow(
                 title = channel.title,
-                subtitle = null,
+                subtitle = if (showWhere) channel.where() else null,
                 isFavourite = channel.id in keptIds,
                 onPlay = { onPlay(channel) },
                 onToggleFavourite = { onToggleFavourite(channel) },
             )
-            if (index != channels.lastIndex) DottedRule(start = 0.dp)
+            if (index != channels.lastIndex || onMore != null) DottedRule(start = 0.dp)
+        }
+        if (onMore != null) item { MoreStationsRow(loadingMore, onMore) }
+    }
+}
+
+private fun RadioChannel.where(): String? =
+    listOf(place, country).filter { it.isNotBlank() }.joinToString(" • ").ifBlank { null }
+
+/**
+ * The end of a page of Radio Browser stations that came back full. The PagedColumn has no
+ * hook for reaching its end, and fetching on arrival would redraw a page the reader is still
+ * reading, so the next forty come on a press and land under the last row.
+ */
+@Composable
+private fun MoreStationsRow(loading: Boolean, onMore: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = !loading) { onMore() }
+            .padding(vertical = 10.dp),
+    ) {
+        TextMMD(
+            stringResource(if (loading) R.string.player_radio_more_loading else R.string.player_radio_more),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        TextMMD(
+            stringResource(R.string.player_radio_more_subtitle, RadioBrowser.LIMIT),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+}
+
+/** Languages and genres come lower-case from the directory; a list reads better capitalised. */
+private fun RadioFacet.shownName(): String = name.replaceFirstChar { it.titlecase() }
+
+private fun RadioFacetKind.heading(): Int = when (this) {
+    RadioFacetKind.COUNTRY -> R.string.player_radio_countries
+    RadioFacetKind.LANGUAGE -> R.string.player_radio_languages
+    RadioFacetKind.GENRE -> R.string.player_radio_genres
+}
+
+private fun RadioFacetKind.hint(): Int = when (this) {
+    RadioFacetKind.COUNTRY -> R.string.player_radio_find_country
+    RadioFacetKind.LANGUAGE -> R.string.player_radio_find_language
+    RadioFacetKind.GENRE -> R.string.player_radio_find_genre
+}
+
+/**
+ * Radio Browser's three ways in. radio.garden's places answer "where"; these answer what a
+ * place cannot: a language heard anywhere, or a kind of music.
+ */
+@Composable
+private fun DirectoryHub(onPick: (RadioFacetKind) -> Unit) {
+    val ways = listOf(
+        Triple(RadioFacetKind.COUNTRY, R.string.player_radio_countries, R.string.player_radio_countries_subtitle),
+        Triple(RadioFacetKind.LANGUAGE, R.string.player_radio_languages, R.string.player_radio_languages_subtitle),
+        Triple(RadioFacetKind.GENRE, R.string.player_radio_genres, R.string.player_radio_genres_subtitle),
+    )
+    PagedColumnMMD(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        item {
+            TextMMD(
+                stringResource(R.string.player_radio_directory),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+        items(ways.size) { index ->
+            val (kind, title, subtitle) = ways[index]
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPick(kind) }
+                    .padding(vertical = 10.dp),
+            ) {
+                TextMMD(stringResource(title), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                TextMMD(stringResource(subtitle), style = MaterialTheme.typography.labelSmall)
+            }
+            if (index != ways.lastIndex) DottedRule(start = 0.dp)
         }
     }
 }
@@ -489,6 +671,7 @@ private fun RadioHome(
     hasTuner: Boolean,
     onPlayStation: (RadioStationEntity) -> Unit,
     onBrowse: () -> Unit,
+    onDirectory: () -> Unit,
     onAddByAddress: () -> Unit,
     onOpenTuner: () -> Unit,
     onPullAtTop: (() -> Unit)? = null,
@@ -522,6 +705,16 @@ private fun RadioHome(
             ) {
                 TextMMD(stringResource(R.string.player_radio_by_place), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                 TextMMD(stringResource(R.string.player_radio_by_place_subtitle), style = MaterialTheme.typography.labelSmall)
+            }
+            DottedRule(start = 0.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onDirectory() }
+                    .padding(vertical = 10.dp),
+            ) {
+                TextMMD(stringResource(R.string.player_radio_by_kind), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                TextMMD(stringResource(R.string.player_radio_by_kind_subtitle), style = MaterialTheme.typography.labelSmall)
             }
             DottedRule(start = 0.dp)
             Column(
@@ -868,6 +1061,9 @@ private fun RadioSearch(
     onPlay: (RadioChannel) -> Unit,
     onToggleFavourite: (RadioChannel) -> Unit,
     onOpenPlace: (RadioPlace) -> Unit,
+    /** The next page of Radio Browser's answer; null when there is none (or radio.garden answered). */
+    onMore: (() -> Unit)? = null,
+    loadingMore: Boolean = false,
 ) {
     PagedColumnMMD(
         modifier = Modifier.fillMaxSize(),
@@ -938,6 +1134,12 @@ private fun RadioSearch(
                     onToggleFavourite = { onToggleFavourite(channel) },
                 )
                 DottedRule(start = 0.dp)
+            }
+            if (onMore != null) {
+                item {
+                    MoreStationsRow(loadingMore, onMore)
+                    DottedRule(start = 0.dp)
+                }
             }
         }
 

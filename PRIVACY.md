@@ -30,10 +30,10 @@ Uninstalling the app deletes everything in its private storage. There is no clou
 
 ## Permissions, and what each is for
 
-From `app/src/main/AndroidManifest.xml`, plus one that the libraries add when the app is built:
+From `app/src/main/AndroidManifest.xml`:
 
 - `INTERNET`: for YouTube Music, radio and your music server.
-- `ACCESS_NETWORK_STATE`: added by a library, not listed in the manifest itself; the app uses it to know whether a connection is metered before it fetches a song again.
+- `ACCESS_NETWORK_STATE`: the app uses it to know whether a connection is metered before it fetches a song again, and to notice when the network comes back, so a radio station whose stream dropped can carry on.
 - `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`: so music keeps playing with the screen off.
 - `FOREGROUND_SERVICE_DATA_SYNC`: the kind of service the downloader is. It runs only while songs you asked for are arriving, or while a song downloaded as Opus before 2.18.2 is fetched again as AAC, with a notification and a Stop button.
 - `WAKE_LOCK`: so playback and downloads are not interrupted.
@@ -61,7 +61,7 @@ Hosts contacted:
 
 - **YouTube Music**: `youtubei.googleapis.com`, `music.youtube.com`, `www.youtube.com`, Google's image and audio servers such as `i.ytimg.com` and `googlevideo.com`, and `accounts.google.com` when you sign in. Contacted when you search, stream, download, or sign in; once for each song downloaded as Opus before 2.18.2, to fetch it again as AAC, only on a network that is not metered unless you allow mobile data for it in Settings; and, if you turn on "Keep playing similar songs" under YouTube in Settings (off to begin with), to ask what YouTube Music would play next, after a YouTube song or a song downloaded from YouTube. Google is an independent controller for what it then does.
 - **radio.garden** (`radio.garden`): when you browse or play a radio station.
-- **Radio Browser** (`de1.api.radio-browser.info`, `de2.api.radio-browser.info`, `all.api.radio-browser.info`): only when a radio search finds nothing on radio.garden, or radio.garden cannot be reached. What you typed in the search is sent, with the app's name and version. Nothing is sent about what you play.
+- **Radio Browser** (`de1.api.radio-browser.info`, `de2.api.radio-browser.info`, `all.api.radio-browser.info`): when you browse stations by country, language or genre, and when a radio search finds nothing on radio.garden, or radio.garden cannot be reached. What you typed in the search, or the country, language or genre you opened, is sent, with the app's name and version. Nothing is sent about what you play.
 - **A station you add by its address**: when you add it (it is played once, silently, to check it) and whenever you play it. Its audio comes from the broadcaster's own stream server.
 - **api.zippopotam.us**: when you type a US ZIP code or a Canadian postal code into the radio search, to turn it into a place. Only what you typed is sent.
 - **Your own music server**: whichever Navidrome or other Subsonic server, or Jellyfin server, you configure, at the address you type, and no other host. Each request carries your sign-in to it: a salted hash of the password for Subsonic (or the password itself for a server that asks for it, as above), the access token for Jellyfin. Jellyfin is sent the password once, when you connect. With a Navidrome or other Subsonic server, your favorite radio stations are kept the same as the server's own radio list: each station's name and stream address go to the server, and the server's stations come back. This happens when the Radio tab opens, after you keep or remove a station, and when you pull the station list down. Folders stay on the phone.
@@ -88,7 +88,7 @@ The app is suitable for all ages and does not knowingly collect anything from an
 <!-- shared-about privacy section -->
 ## Who we are
 
-Music Box is made by wander wildwood, an independent developer: one person, not a company. wander wildwood is the data controller for anything the app itself handles, and that is very little. What you put in Music Box stays on your phone. The only things that go out are the requests described above: your searches, plays, downloads and sign-in to YouTube Music; requests for stations and their streams to radio.garden; the words of a radio search to Radio Browser; a ZIP or postal code to Zippopotam.us; requests to your own music server (Navidrome, Subsonic or Jellyfin), if you add one; and, only if you turn it on, an album's title and artist to MusicBrainz. Nothing is sent to the developer, so the developer holds no data about you.
+Music Box is made by wander wildwood, an independent developer: one person, not a company. wander wildwood is the data controller for anything the app itself handles, and that is very little. What you put in Music Box stays on your phone. The only things that go out are the requests described above: your searches, plays, downloads and sign-in to YouTube Music; requests for stations and their streams to radio.garden; the words of a radio search, or the country, language or genre you browse, to Radio Browser; a ZIP or postal code to Zippopotam.us; requests to your own music server (Navidrome, Subsonic or Jellyfin), if you add one; and, only if you turn it on, an album's title and artist to MusicBrainz. Nothing is sent to the developer, so the developer holds no data about you.
 
 ## How to contact us
 

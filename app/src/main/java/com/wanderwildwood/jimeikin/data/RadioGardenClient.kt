@@ -18,10 +18,11 @@ data class RadioPlace(
     val longitude: Double = 0.0,
 )
 
-/** What a search turned up: some towns, some stations. */
+/** What a search turned up: some towns, some stations, and where the next page is (Radio Browser only). */
 data class RadioSearchResults(
     val places: List<RadioPlace>,
     val channels: List<RadioChannel>,
+    val more: RadioMore? = null,
 )
 
 /** One station, as radio.garden lists it. */
