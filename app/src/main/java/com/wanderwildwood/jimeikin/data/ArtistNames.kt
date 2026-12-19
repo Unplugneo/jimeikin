@@ -221,6 +221,14 @@ object ArtistNames {
      */
     fun songKey(artist: String, album: String?, title: String): String =
         listOf(artistKey(artist), key(album.orEmpty()), key(title)).joinToString("\u0000")
+
+    /**
+     * What the Artists list sorts a name by when the reader has asked it to look past a leading
+     * "The" (Settings): "The Beatles" sorts with the Bs and still shows as written. A name that
+     * is nothing but "The" keeps it. Lowercase, as the list's own sort is.
+     */
+    fun sortIgnoringThe(name: String): String =
+        name.replace(LEADING_THE, "").ifBlank { name }.lowercase()
 }
 
 /**

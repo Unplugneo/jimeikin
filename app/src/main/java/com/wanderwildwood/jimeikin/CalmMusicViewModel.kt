@@ -182,6 +182,9 @@ class CalmMusicViewModel(
 
     fun setOnPhoneOnly(on: Boolean) = app.settingsManager.setOnPhoneOnly(on)
 
+    /** Whether the Artists list sorts past a leading "The"; see [ArtistNames.sortIgnoringThe]. */
+    val artistsIgnoreThe: StateFlow<Boolean> get() = app.settingsManager.artistsIgnoreThe
+
     private val _libraryPlaylists = MutableStateFlow<List<PlaylistUiModel>>(emptyList())
 
     private val _libraryRefreshTrigger = MutableStateFlow(0)

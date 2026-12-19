@@ -421,6 +421,18 @@ fun SettingsScreen(
         }
 
         item {
+            // How the Artists list sorts; the names themselves are shown as written.
+            val settings = (context.applicationContext as com.wanderwildwood.jimeikin.CalmMusic).settingsManager
+            val ignoreThe by settings.artistsIgnoreThe.collectAsState()
+            SwitchRow(
+                label = stringResource(R.string.settings_artists_ignore_the),
+                checked = ignoreThe,
+                onCheckedChange = { settings.setArtistsIgnoreThe(it) },
+                note = stringResource(R.string.settings_artists_ignore_the_note),
+            )
+        }
+
+        item {
             // Downloads is transient status about streaming rather than a place of its own;
             // it used to cost a row on a screen that existed only to hold three doors. The
             // label carries itself, so it gets no second line.

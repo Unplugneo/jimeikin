@@ -246,6 +246,19 @@ class CalmMusicSettingsManager(context: Context) {
         _onPhoneOnly.value = on
     }
 
+    private val _artistsIgnoreThe = MutableStateFlow(prefs.getBoolean(KEY_ARTISTS_IGNORE_THE, false))
+
+    /**
+     * Whether the Artists list sorts past a leading "The" (The Beatles with the Bs). Off unless
+     * turned on, so the list stays as it was for anyone who has not asked.
+     */
+    val artistsIgnoreThe: StateFlow<Boolean> = _artistsIgnoreThe.asStateFlow()
+
+    fun setArtistsIgnoreThe(on: Boolean) {
+        prefs.edit { putBoolean(KEY_ARTISTS_IGNORE_THE, on) }
+        _artistsIgnoreThe.value = on
+    }
+
     private val _keepServerFavorites = MutableStateFlow(prefs.getBoolean(KEY_KEEP_SERVER_FAVORITES, false))
 
     /**
@@ -346,6 +359,7 @@ class CalmMusicSettingsManager(context: Context) {
         private const val KEY_ALBUM_DETAILS_LOOKUP = "album_details_lookup"
         private const val KEY_SKIP_BUTTONS = "skip_buttons"
         private const val KEY_ON_PHONE_ONLY = "on_phone_only"
+        private const val KEY_ARTISTS_IGNORE_THE = "artists_ignore_the"
         private const val KEY_KEEP_SERVER_FAVORITES = "keep_server_favorites"
         private const val KEY_KEEP_SERVER_PLAYLISTS = "keep_server_playlists"
         private const val KEY_KEEP_RECENT = "keep_recent"

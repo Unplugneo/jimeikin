@@ -148,4 +148,14 @@ class ArtistNamesTest {
         assertEquals("Daft Punk", ArtistNames.shown("Daft Punk", "Artiste inconnu"))
         assertEquals("", ArtistNames.shown("", "Artiste inconnu"))
     }
+
+    @Test
+    fun sortingPastTheLeavesTheNameAlone() {
+        val names = listOf("The Wonder Years", "Bach", "The Beatles", "Tom Waits", "Wilco", "The")
+        val sorted = names.sortedWith(compareBy({ ArtistNames.sortIgnoringThe(it) }, { it.lowercase() }))
+        assertEquals(listOf("Bach", "The Beatles", "The", "Tom Waits", "Wilco", "The Wonder Years"), sorted)
+        assertEquals("theatre of tragedy", ArtistNames.sortIgnoringThe("Theatre of Tragedy"))
+        assertEquals("the", ArtistNames.sortIgnoringThe("The"))
+        assertEquals("beatles, the", ArtistNames.sortIgnoringThe("Beatles, The"))
+    }
 }

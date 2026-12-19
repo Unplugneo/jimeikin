@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin
 
+import com.wanderwildwood.jimeikin.data.ArtistNames
 import com.wanderwildwood.jimeikin.ui.DarkSelection
 import com.wanderwildwood.jimeikin.data.clientFor
 import com.wanderwildwood.jimeikin.data.serverClient
@@ -470,7 +471,16 @@ fun CalmMusic(
     val keptPending = onPhoneOnly && keptShelves == null
     val shownSongs = if (onPhoneOnly) keptShelves?.songs.orEmpty() else librarySongs
     val shownAlbums = if (onPhoneOnly) keptShelves?.albums.orEmpty() else libraryAlbums
-    val shownArtists = if (onPhoneOnly) keptShelves?.artists.orEmpty() else libraryArtists
+    // Sorted past a leading "The" only when the reader turned that on (Settings, off to begin with).
+    val artistsIgnoreThe by viewModel.artistsIgnoreThe.collectAsState()
+    val artistsShelf = if (onPhoneOnly) keptShelves?.artists.orEmpty() else libraryArtists
+    val shownArtists = remember(artistsShelf, artistsIgnoreThe) {
+        if (artistsIgnoreThe) {
+            artistsShelf.sortedWith(compareBy({ ArtistNames.sortIgnoringThe(it.name) }, { it.name.lowercase() }))
+        } else {
+            artistsShelf
+        }
+    }
     val landedForShelves by viewModel.landedDownloads.collectAsState()
     val onPhoneOnlyEmpty = if (onPhoneOnly) stringResource(R.string.library_on_phone_only_empty) else null
     val libraryPlaylistsState by playlistsViewModel.playlists.collectAsState()

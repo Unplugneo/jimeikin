@@ -469,6 +469,8 @@
     <string name="settings_background_playback_not_allowed">Le système peut l\'arrêter — appuyez pour autoriser</string>
     <!-- Row that opens the Downloads screen -->
     <string name="settings_downloads">Téléchargements</string>
+    <string name="settings_artists_ignore_the">Trier les artistes sans « The »</string>
+    <string name="settings_artists_ignore_the_note">The Beatles se range à B. Les noms restent écrits tels quels.</string>
     <!-- Row that opens the music server (Navidrome/Subsonic) screen -->
     <string name="settings_music_server">Serveur de musique</string>
     <!-- About dialog. Keep the names of the app, people, projects and licences as they are -->
