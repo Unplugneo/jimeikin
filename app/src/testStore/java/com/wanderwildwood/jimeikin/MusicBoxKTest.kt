@@ -14,8 +14,8 @@ class MusicBoxKTest {
     @Test
     fun itHasItsOwnIdentity() {
         assertEquals("com.wanderwildwood.jimeikin.k", BuildConfig.APPLICATION_ID)
-        assertEquals("1.0.1", BuildConfig.VERSION_NAME)
-        assertEquals(2, BuildConfig.VERSION_CODE)
+        assertEquals("1.0.4", BuildConfig.VERSION_NAME)
+        assertEquals(5, BuildConfig.VERSION_CODE)
         assertEquals("Music Box K", BuildConfig.DOWNLOAD_FOLDER)
     }
 

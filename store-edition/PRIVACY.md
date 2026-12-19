@@ -1,6 +1,6 @@
 # Music Box K — Privacy Policy
 
-Version 1.0.2. Last reviewed 3 December 2026.
+Version 1.0.4. Last reviewed 3 December 2026.
 
 ## The short version
 
