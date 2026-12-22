@@ -35,12 +35,12 @@ From `app/src/main/AndroidManifest.xml`:
 - `FOREGROUND_SERVICE_DATA_SYNC`: the kind of service the downloader is. It runs only while songs you asked for are arriving, with a notification and a Stop button.
 - `WAKE_LOCK`: so playback and downloads are not interrupted.
 - `POST_NOTIFICATIONS`: the player and download notifications.
-- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: so the system does not stop playback.
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: so the system does not stop playback. Asked for only when you tap Background playback in Settings, a row shown only on a phone that has DuraSpeed.
 - `READ_MEDIA_AUDIO`, and `READ_EXTERNAL_STORAGE` on Android 12 and older (which is what the Kompakt runs): asked for only when another app hands over a music file by its path rather than sharing it, so the app can play it. A file shared from another app comes with that app's permission to read that one file. You can refuse.
 
 The app's listing also shows `com.wanderwildwood.jimeikin.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` because it reads the APK. AndroidX declares it for its own internal receivers; it is signature-level and namespaced to this app, so nothing else can hold it and it grants no access to anything on the phone.
 
-The manifest also names the FM radio apps that may be on the phone (`com.android.fmradio`, `com.mediatek.fmradio`, `com.caf.fmradio`), so the app can offer to open one; it reads nothing from them.
+The manifest also names the FM radio apps that may be on the phone (`com.android.fmradio`, `com.mediatek.fmradio`, `com.caf.fmradio`), so the app can offer to open one; it reads nothing from them. It also names DuraSpeed (`com.mediatek.duraspeed`), the background manager on the Kompakt under MuditaOS, to see whether the phone has it; nothing is read from it or sent to it.
 
 Cleartext http is permitted (network security config), because a music server on a home network is usually served over plain http and many radio stations stream over nothing else. An address you type without a scheme is taken as https; plain http is used only when you type `http://` yourself, and for a server or station that is not on a home network the screen says that what is sent can be read on the way. Anything fetched over http can be read by others on that network.
 
@@ -48,7 +48,7 @@ Nothing a permission grants access to is sent anywhere, except as described in t
 
 ## Lock-screen controls (optional)
 
-Lock-screen controls are an accessibility service, off until you turn them on in Android's Accessibility settings. Only an accessibility service may draw above the Kompakt's lock screen, so that is what this has to be. It is limited in its configuration to one package, the system UI (`com.android.systemui`), and draws the app's play, pause, skip and stop buttons at the foot of the lock screen while something plays, standing aside for the PIN field and for anything another app shows over the lock screen. It reads no other app's content, and nothing it sees leaves the phone.
+Lock-screen controls are an accessibility service, off until you turn them on in Android's Accessibility settings. On MuditaOS 1.x the phone's own lock-screen player shows only Mudita's music app, and only an accessibility service may draw above the lock screen, so that is what this has to be. It is limited in its configuration to one package, the system UI (`com.android.systemui`), and draws the app's play, pause, skip and stop buttons at the foot of the lock screen while something plays, standing aside for the PIN field and for anything another app shows over the lock screen. It reads no other app's content, and nothing it sees leaves the phone. Where the phone's own lock screen shows a player for every app (MuditaOS 2.0, KompaktOS and other Androids), these controls never show, and the service is not listed in Accessibility settings unless it is already on.
 
 ## Who else receives anything
 

@@ -46,8 +46,9 @@ stations**. **FM** opens the phone's own tuner, if it has one.
 
 ## Also
 
-One queue, with shuffle and repeat. Large-type Now Playing. Lock-screen controls (an optional
-accessibility service, off until you turn it on). "Open with" for any audio file. What is
+One queue, with shuffle and repeat. Large-type Now Playing. Lock-screen controls on MuditaOS 1.x
+(an optional accessibility service, off until you turn it on); newer systems show the song in a
+lock-screen player of their own. "Open with" for any audio file. What is
 playing can be shown on [Glance](https://github.com/wanderwildwood/hitome)'s lock screen, if you
 turn that on.
 
@@ -59,7 +60,8 @@ playback (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`) so music pl
 screen off, and for downloads from your server (`FOREGROUND_SERVICE_DATA_SYNC`), which runs only
 while songs are arriving. `WAKE_LOCK`, so playback and downloads are not cut off. Notifications
 (`POST_NOTIFICATIONS`), for the player and downloads. `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`,
-asking that the system be less likely to stop playback. Music files (`READ_MEDIA_AUDIO`, and
+asking that the system be less likely to stop playback, only when you tap Settings → Background
+playback, a row shown on a phone with DuraSpeed, the background manager MuditaOS has. Music files (`READ_MEDIA_AUDIO`, and
 `READ_EXTERNAL_STORAGE` on Android 12 and older), asked for only when another app hands over a
 file by its path rather than sharing it; you can refuse. Folders you add go through the system
 picker, which grants only that folder. The same list, with reasons, is in
