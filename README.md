@@ -244,7 +244,7 @@ Reader.
 With [Glance](https://github.com/wanderwildwood/hitome) installed, and Settings → **Show what is
 playing in Glance** turned on, the song playing or paused shows on its lock-screen panel as
 "Song — Artist", and nothing once playback stops. It is off to begin with, since the app's own
-strip on the lock screen already shows the song.
+strip on the lock screen, or the phone's own player, already shows the song.
 
 Album covers stay inside the app. The song goes to the lock screen, the media notification and
 a launcher's now-playing widget with no cover, so each draws its own plain look. A radio station
