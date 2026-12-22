@@ -39,12 +39,12 @@ From `app/src/main/AndroidManifest.xml`:
 - `FOREGROUND_SERVICE_DATA_SYNC`: the kind of service the downloader is. It runs only while songs you asked for are arriving, or while a song downloaded as Opus before 2.18.2 is fetched again as AAC, with a notification and a Stop button.
 - `WAKE_LOCK`: so playback and downloads are not interrupted.
 - `POST_NOTIFICATIONS`: the player and download notifications.
-- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: so the system does not stop playback.
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: so the system does not stop playback. Asked for only when you tap Background playback in Settings, a row shown only on a phone that has DuraSpeed.
 - `READ_MEDIA_AUDIO`, and `READ_EXTERNAL_STORAGE` on Android 12 and older (which is what the Kompakt runs): asked for only when another app hands over a music file by its path rather than sharing it, so the app can play it. A file shared from another app comes with that app's permission to read that one file. You can refuse.
 
 The app's listing also shows `com.wanderwildwood.jimeikin.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` because it reads the APK. AndroidX declares it for its own internal receivers; it is signature-level and namespaced to this app, so nothing else can hold it and it grants no access to anything on the phone.
 
-The manifest also names the FM radio apps that may be on the phone (`com.android.fmradio`, `com.mediatek.fmradio`, `com.caf.fmradio`), so the app can offer to open one; it reads nothing from them.
+The manifest also names the FM radio apps that may be on the phone (`com.android.fmradio`, `com.mediatek.fmradio`, `com.caf.fmradio`), so the app can offer to open one; it reads nothing from them. It also names DuraSpeed (`com.mediatek.duraspeed`), the background manager on the Kompakt under MuditaOS, to see whether the phone has it; nothing is read from it or sent to it.
 
 Cleartext http is permitted (network security config), because a music server on a home network is usually served over plain http and many radio stations stream over nothing else. An address you type without a scheme is taken as https; plain http is used only when you type `http://` yourself, and for a server or station that is not on a home network the screen says that what is sent can be read on the way. Anything fetched over http can be read by others on that network.
 

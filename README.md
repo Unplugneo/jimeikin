@@ -303,7 +303,8 @@ It declares these permissions, and each is used:
 - Stay awake (`WAKE_LOCK`): so playback and downloads are not cut off when the screen is off.
 - Notifications (`POST_NOTIFICATIONS`): the player and download notifications.
 - Battery (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`): asks that the system be less likely to stop
-  playback.
+  playback, only when you tap Settings → Background playback. The row is there on a phone with
+  DuraSpeed, the background manager MuditaOS has; KompaktOS has none.
 - Music files (`READ_MEDIA_AUDIO`, and `READ_EXTERNAL_STORAGE` on Android 12 and older): asked
   for only when another app hands over a file by its path rather than sharing it, which is the
   one way a file opened from elsewhere cannot be read without it. You can refuse.

@@ -175,6 +175,8 @@
         <package android:name="com.caf.fmradio" />
         <package android:name="com.wanderwildwood.tana" />
         <package android:name="com.wanderwildwood.hitome" />
+        <!-- DuraSpeed, so Settings offers Background playback only where something stops it. -->
+        <package android:name="com.mediatek.duraspeed" />
         <intent>
             <action android:name="androidx.media3.session.MediaSessionService" />
         </intent>

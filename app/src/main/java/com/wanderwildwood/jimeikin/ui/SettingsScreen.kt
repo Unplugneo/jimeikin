@@ -2,6 +2,7 @@ package com.wanderwildwood.jimeikin.ui
 
 import com.wanderwildwood.jimeikin.lockscreen.LockScreenControls
 import com.wanderwildwood.jimeikin.lockscreen.SystemLockPlayer
+import com.wanderwildwood.jimeikin.playback.DuraSpeed
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.Lifecycle
@@ -162,6 +163,8 @@ fun SettingsScreen(
     // shows, so its row is left out, unless the service is still on and can be turned off.
     val systemPlayer = remember { SystemLockPlayer.present() }
     val lockScreenRow = remember { !systemPlayer || LockScreenControls.isEnabled(context) }
+    // Only a phone with DuraSpeed stops music in the background, so only there is the row a help.
+    val stopsApps = remember { DuraSpeed.isPresent(context) }
     // The Glance row is for a reader who has Glance, or whose switch is still on so it can be
     // turned off. Read and written here rather than passed down: nothing else follows it.
     val glanceHere = remember { context.packageManager.getLaunchIntentForPackage(com.wanderwildwood.jimeikin.glance.GlanceProvider.READER) != null }
@@ -353,7 +356,7 @@ fun SettingsScreen(
             }
         }
 
-        item {
+        if (stopsApps) item {
             ValueRow(
                 label = stringResource(R.string.settings_background_playback),
                 value = if (hasBatteryOptimizationExemption) {
