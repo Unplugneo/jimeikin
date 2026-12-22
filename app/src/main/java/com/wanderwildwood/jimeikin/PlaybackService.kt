@@ -759,10 +759,14 @@ class PlaybackService : MediaSessionService() {
         notificationManager.createNotificationChannel(channel)
     }
 
+    /** Swiped out of the recent apps: what is playing goes on, with its notification to pause it. */
     override fun onTaskRemoved(rootIntent: Intent?) {
-        mediaSession?.player?.let { keepPlace(it, settle = true) }
-        mediaSession?.player?.stop()
-        stopSelf()
+        val player = mediaSession?.player
+        player?.let { keepPlace(it, settle = true) }
+        if (player == null || !player.playWhenReady || player.mediaItemCount == 0) {
+            player?.stop()
+            stopSelf()
+        }
         super.onTaskRemoved(rootIntent)
     }
 
