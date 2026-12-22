@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,7 +41,9 @@ fun LibraryOnboardingEmptyState(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            // A large phone font makes this taller than the page; the ways in must stay reachable.
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         TextMMD(
@@ -72,6 +76,7 @@ fun LibraryOnboardingEmptyState(
                 text = stringResource(if (folderGone) R.string.trouble_fix_folder else R.string.library_empty_choose_folder),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
             )
         }
 
@@ -86,6 +91,7 @@ fun LibraryOnboardingEmptyState(
                 text = stringResource(R.string.library_empty_music_server),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
             )
         }
 
