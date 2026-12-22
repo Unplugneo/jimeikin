@@ -857,9 +857,9 @@
         <item quantity="one">%d station added</item>
         <item quantity="other">%d stations added</item>
     </plurals>
-    <string name="settings_save_backup_note">Saves your playlists and kept radio stations to one file you pick. Not saved: the songs themselves, hearts, settings, and playlists read from .m3u files.</string>
+    <string name="settings_save_backup_note">Saves your playlists, collections and kept radio stations to one file you pick. Not saved: the songs themselves, hearts, settings, and playlists read from .m3u files.</string>
     <string name="settings_restore">Restore from a backup</string>
-    <string name="settings_restore_armed">Restore — your playlists and stations are replaced by the file\'s; tap again to choose it</string>
+    <string name="settings_restore_armed">Restore — your playlists, collections and stations are replaced by the file\'s; tap again to choose it</string>
     <string name="backup_saved">Backup saved.</string>
     <string name="backup_not_saved">The backup could not be written.</string>
     <string name="restore_done">Restored. %1$s and %2$s.</string>
@@ -938,4 +938,37 @@
     <string name="settings_keep_recent_count">How many to keep</string>
     <!-- %1$d is 25, 50, 100 or 200 -->
     <string name="settings_keep_recent_count_value">%1$d songs</string>
+
+    <!-- Collections: groups of whole albums, made by the reader, reached from the top of Albums -->
+    <string name="main_title_collections">Collections</string>
+    <string name="main_title_new_collection">New collection</string>
+    <string name="main_title_rename_collection">Rename collection</string>
+    <plurals name="collections_count">
+        <item quantity="one">%1$d collection</item>
+        <item quantity="other">%1$d collections</item>
+    </plurals>
+    <!-- Under Collections in the Albums list while there are none -->
+    <string name="collections_row_note">Your albums, grouped as you like</string>
+    <plurals name="collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <string name="collections_empty">A collection is a group of albums: jazz, cozy, work. An album can be in more than one.</string>
+    <string name="collections_none_yet">No collections yet</string>
+    <string name="collection_empty">No albums here yet.</string>
+    <string name="collection_choose_albums">Choose albums</string>
+    <string name="collection_find_album">Find an album or artist</string>
+    <string name="collection_none_found">No album by that name</string>
+    <string name="collection_delete">Delete collection</string>
+    <!-- The same button after one press; a second press deletes -->
+    <string name="collection_delete_armed">Delete this collection? The albums stay in your library; tap again</string>
+    <string name="collection_name">Collection name</string>
+    <string name="collection_add">Add to a collection</string>
+    <!-- Heading over the ticks for one album; %1$s is its title -->
+    <string name="collection_add_title">Collections for \"%1$s\"</string>
+    <string name="collection_close">Close</string>
+    <!-- %1$s an album, %2$s a collection -->
+    <string name="collection_added">Added \"%1$s\" to \"%2$s\"</string>
+    <!-- %1$s playlists, %2$s collections, %3$s stations, each with its count -->
+    <string name="restore_done_with_collections">Restored. %1$s, %2$s and %3$s.</string>
 </resources>

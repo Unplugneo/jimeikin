@@ -67,6 +67,9 @@ fun AlbumsScreen(
     onPullAtTop: (() -> Unit)? = null,
     /** Said in place of the list when it is empty because On phone only leaves nothing. */
     emptyNote: String? = null,
+    /** How many collections of albums there are; the way to them heads the list. */
+    collectionCount: Int = 0,
+    onCollectionsClick: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -133,6 +136,7 @@ fun AlbumsScreen(
                     onPullAtTop = onPullAtTop,
                     contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp),
                 ) {
+                    item(key = "collections") { CollectionsRow(collectionCount, onCollectionsClick) }
                     items(
                         items = albums,
                         key = { it.id },
@@ -163,6 +167,9 @@ class AlbumActions(
     val onPlayNext: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onAddToQueue: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onAddToPlaylist: (List<SongUiModel>) -> Unit,
+    /** Whether the album is in the library, which is what a collection is made of. */
+    val canCollect: (AlbumUiModel) -> Boolean,
+    val onAddToCollection: (AlbumUiModel) -> Unit,
     val onHeartAlbum: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onDownload: (AlbumUiModel, List<SongUiModel>) -> Unit,
     val onLoadFailed: () -> Unit,
@@ -291,6 +298,16 @@ fun AlbumItem(
                             text = { TextMMD(text = stringResource(R.string.player_add_to_playlist)) },
                             onClick = { withSongs { actions.onAddToPlaylist(it) } }
                         )
+                        if (actions.canCollect(album)) {
+                            DottedRule()
+                            DropdownMenuItemMMD(
+                                text = { TextMMD(text = stringResource(R.string.collection_add)) },
+                                onClick = {
+                                    showMenu = false
+                                    actions.onAddToCollection(album)
+                                }
+                            )
+                        }
                         DottedRule()
                         DropdownMenuItemMMD(
                             text = { TextMMD(text = stringResource(R.string.player_album_heart)) },

@@ -59,6 +59,31 @@ class LibraryBackupTest {
         assertEquals(null, back.playlists[0].tracks[3].song)
     }
 
+    @Test fun collectionsComeBack() {
+        val withCollections = contents.copy(
+            collections = listOf(
+                LibraryBackup.Collection(
+                    AlbumCollectionEntity("c1", "Cozy", 7),
+                    listOf(CollectionAlbumEntity("c1", "LOCAL:1", "Tide Tables", "Ada Whitlock", 8), CollectionAlbumEntity("c1", "SUBSONIC:ALBUM:2", "Low Field", null, 9)),
+                ),
+                LibraryBackup.Collection(AlbumCollectionEntity("c2", "Work", 5), emptyList()),
+            ),
+        )
+        assertEquals(withCollections.collections, roundTrip(withCollections).collections)
+        // None made is said so; a file from before them says nothing, and a restore leaves them be.
+        assertEquals(emptyList<LibraryBackup.Collection>(), roundTrip(contents.copy(collections = emptyList())).collections)
+        assertEquals(null, roundTrip().collections)
+    }
+
+    @Test fun aCollectionHoldingAnAlbumTwiceIsRefused() {
+        val twice = LibraryBackup.Collection(
+            AlbumCollectionEntity("c1", "Cozy", 7),
+            listOf(CollectionAlbumEntity("c1", "a", "Tide Tables", null, 8), CollectionAlbumEntity("c1", "a", "Tide Tables", null, 9)),
+        )
+        val text = LibraryBackup.write(contents.copy(collections = listOf(twice)), Instant.EPOCH)
+        assertEquals(LibraryBackup.BackupException.Kind.DAMAGED, refused(text))
+    }
+
     @Test fun onlyStreamedSongsAreAddedBack() {
         val added = LibraryBackup.songsToAdd(roundTrip())
         assertEquals(setOf(online.id, server.id), added.map { it.id }.toSet())

@@ -118,12 +118,20 @@ goes once every track on it is here, and pressing it fetches only the ones that 
 remembers which video each download came from; one downloaded before it did is recognized by
 its title and artist.
 
+## Collections of albums
+
+**Collections**, at the top of Albums, groups whole albums under a name of your own: jazz, cozy,
+work. Hold an album, or open it and scroll to the foot, for **Add to a collection**; or open a
+collection and choose its albums from the whole library. An album can be in more than one, and
+deleting a collection leaves its albums alone.
+
 ## Backup, sound and dark mode
 
 Settings → **Save a backup** writes the playlists you made here (each song's title, artist and
-where it plays from) and your kept radio stations to one file you choose, only when you ask.
+where it plays from), your collections of albums (each album's title and artist) and your kept
+radio stations to one file you choose, only when you ask.
 **Restore from a backup** reads such a file back, checks all of it first, and only then replaces
-those playlists and stations.
+those playlists, collections and stations.
 
 Settings → **Sound** is the phone's own equalizer: its presets, and five bands you can each
 step up or down. You hear each change as you make it. A phone without an equalizer has no

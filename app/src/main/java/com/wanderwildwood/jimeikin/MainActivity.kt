@@ -177,10 +177,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import androidx.media3.common.Player
 import androidx.media3.datasource.HttpDataSource
+import com.wanderwildwood.jimeikin.data.Collections
 import com.wanderwildwood.jimeikin.playback.PlaybackTrouble
 import com.wanderwildwood.jimeikin.playback.Trouble
+import com.wanderwildwood.jimeikin.ui.AddToCollectionSheet
 import com.wanderwildwood.jimeikin.ui.TroubleDialog
 import com.wanderwildwood.jimeikin.ui.ArmedScope
+import com.wanderwildwood.jimeikin.ui.CollectionAlbumsScreen
+import com.wanderwildwood.jimeikin.ui.CollectionDetailsScreen
+import com.wanderwildwood.jimeikin.ui.CollectionsScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -339,6 +344,7 @@ fun CalmMusic(
         }
     }
     val playlistsViewModel: PlaylistsViewModel = viewModel(factory = PlaylistsViewModel.factory(app))
+    val collectionsViewModel: CollectionsViewModel = viewModel()
 
     var localMediaController by remember { mutableStateOf<MediaController?>(null) }
     // Null until the list has been seen once: the downloads remembered from an earlier day
@@ -492,6 +498,14 @@ fun CalmMusic(
     var albumsError by remember { mutableStateOf<String?>(null) }
 
     var selectedAlbum by remember { mutableStateOf<AlbumUiModel?>(null) }
+    val collections by collectionsViewModel.collections.collectAsState()
+    var selectedCollectionId by rememberSaveable { mutableStateOf<String?>(null) }
+    /** The name page is for renaming the open collection, not for starting one. */
+    var renamingCollection by rememberSaveable { mutableStateOf(false) }
+    val selectedCollection = collections?.firstOrNull { it.id == selectedCollectionId }
+    // The album whose collections are being ticked, and the one a new collection is started for.
+    var albumToCollect by remember { mutableStateOf<AlbumUiModel?>(null) }
+    var newCollectionAlbum by remember { mutableStateOf<AlbumUiModel?>(null) }
 
     var selectedPlaylist by remember { mutableStateOf<PlaylistUiModel?>(null) }
     var playlistAddSongsSelectionIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -2126,6 +2140,15 @@ fun CalmMusic(
     // on the whole record. Queueing names the album, as queueing a song names the song.
     // Built fresh each time so its handlers see today's library, and handed down through one
     // object that stays the same, so the rows reading it are not redrawn for the rebuild.
+    val setCollected: (AlbumCollection, AlbumUiModel, Boolean) -> Unit = { collection, album, inside ->
+        libraryScope.launch {
+            if (inside) {
+                collectionsViewModel.add(collection.id, album)
+            } else {
+                collectionsViewModel.remove(collection.id, Collections.placesOf(album, collection.places, libraryAlbums))
+            }
+        }
+    }
     val latestAlbumActions by rememberUpdatedState(
         AlbumActions(
             songs = { album -> viewModel.getAlbumSongsForDetails(album) },
@@ -2151,6 +2174,8 @@ fun CalmMusic(
                 }
             },
             onAddToPlaylist = onAddAllToPlaylist,
+            canCollect = { it.id in albumRowIds },
+            onAddToCollection = { albumToCollect = it },
             onHeartAlbum = { album, songs ->
                 val now = System.currentTimeMillis()
                 songs.filter { app.hearts.entryFor(it.id) == null }
@@ -2182,6 +2207,8 @@ fun CalmMusic(
             onPlayNext = { album, songs -> latestAlbumActions.onPlayNext(album, songs) },
             onAddToQueue = { album, songs -> latestAlbumActions.onAddToQueue(album, songs) },
             onAddToPlaylist = { latestAlbumActions.onAddToPlaylist(it) },
+            canCollect = { latestAlbumActions.canCollect(it) },
+            onAddToCollection = { latestAlbumActions.onAddToCollection(it) },
             onHeartAlbum = { album, songs -> latestAlbumActions.onHeartAlbum(album, songs) },
             onDownload = { album, songs -> latestAlbumActions.onDownload(album, songs) },
             onLoadFailed = { latestAlbumActions.onLoadFailed() },
@@ -2227,6 +2254,8 @@ fun CalmMusic(
                         } else {
                             selectedArtist
                         },
+                        collectionName = selectedCollection?.name
+                            .takeIf { renamingCollection || currentDestination?.route == Screen.CollectionDetails.route },
                         selectedPlaylist = selectedPlaylist,
                         isPlaylistsEditMode = isPlaylistsEditMode,
                         isPlaylistDetailsEditMode = isPlaylistDetailsEditMode,
@@ -2393,7 +2422,7 @@ fun CalmMusic(
             Column(Modifier.padding(paddingValues)) {
             // While On phone only is on, the library pages say so, and a tap shows everything.
             val onLibraryPage = currentDestination?.route?.let { route ->
-                route in setOf(Screen.Songs.route, Screen.Albums.route, Screen.Artists.route, Screen.Playlists.route, Screen.Search.route)
+                route in setOf(Screen.Songs.route, Screen.Albums.route, Screen.Artists.route, Screen.Playlists.route, Screen.Search.route, Screen.Collections.route, Screen.CollectionDetails.route)
             } == true
             if (onPhoneOnly && onLibraryPage) {
                 TextMMD(
@@ -2555,6 +2584,90 @@ fun CalmMusic(
                         },
                         onPullAtTop = libraryPull,
                         emptyNote = onPhoneOnlyEmpty,
+                        collectionCount = collections?.size ?: 0,
+                        onCollectionsClick = { navController.navigate(Screen.Collections.route) { launchSingleTop = true } },
+                    )
+                }
+                composable(Screen.Collections.route) {
+                    CollectionsScreen(
+                        collections = collections,
+                        library = libraryAlbums,
+                        shown = shownAlbums,
+                        onCollectionClick = { collection ->
+                            selectedCollectionId = collection.id
+                            navController.navigate(Screen.CollectionDetails.route) { launchSingleTop = true }
+                        },
+                        onNewClick = {
+                            renamingCollection = false
+                            newCollectionAlbum = null
+                            navController.navigate(Screen.CollectionEdit.route) { launchSingleTop = true }
+                        },
+                    )
+                }
+                composable(Screen.CollectionDetails.route) {
+                    CollectionDetailsScreen(
+                        collection = selectedCollection,
+                        library = libraryAlbums,
+                        shown = shownAlbums,
+                        emptyNote = onPhoneOnlyEmpty,
+                        onAlbumClick = { album ->
+                            selectedAlbum = album
+                            navController.navigate(Screen.AlbumDetails.route) { launchSingleTop = true }
+                        },
+                        onChooseClick = { navController.navigate(Screen.CollectionAlbums.route) { launchSingleTop = true } },
+                        onRenameClick = {
+                            renamingCollection = true
+                            navController.navigate(Screen.CollectionEdit.route) { launchSingleTop = true }
+                        },
+                        onDeleteClick = {
+                            selectedCollectionId?.let { id -> libraryScope.launch { collectionsViewModel.delete(id) } }
+                            navController.popBackStack()
+                        },
+                    )
+                }
+                composable(Screen.CollectionAlbums.route) {
+                    CollectionAlbumsScreen(
+                        collection = selectedCollection,
+                        library = libraryAlbums,
+                        shown = shownAlbums,
+                        onToggle = { album, inside -> selectedCollection?.let { setCollected(it, album, inside) } },
+                    )
+                }
+                composable(Screen.CollectionEdit.route) {
+                    val editing = selectedCollection.takeIf { renamingCollection }
+                    PlaylistEditScreen(
+                        initialName = editing?.name.orEmpty(),
+                        isEditing = editing != null,
+                        nameLabel = R.string.collection_name,
+                        onConfirm = { name ->
+                            val album = newCollectionAlbum
+                            newCollectionAlbum = null
+                            libraryScope.launch {
+                                if (editing != null) {
+                                    collectionsViewModel.rename(editing.id, name)
+                                    navController.popBackStack()
+                                    return@launch
+                                }
+                                val id = collectionsViewModel.create(name)
+                                navController.popBackStack(Screen.CollectionEdit.route, inclusive = true)
+                                if (album != null) {
+                                    // Started from an album: back to that album, now in it.
+                                    collectionsViewModel.add(id, album)
+                                    snackbarHostState.showSnackbar(
+                                        message = context.getString(R.string.collection_added, album.title, name),
+                                        withDismissAction = false,
+                                        duration = SnackbarDurationMMD.Short,
+                                    )
+                                } else {
+                                    selectedCollectionId = id
+                                    navController.navigate(Screen.CollectionDetails.route) { launchSingleTop = true }
+                                }
+                            }
+                        },
+                        onCancel = {
+                            newCollectionAlbum = null
+                            navController.popBackStack()
+                        },
                     )
                 }
                 composable(Screen.Search.route) {
@@ -3258,6 +3371,23 @@ fun CalmMusic(
             }
         }
 
+        albumToCollect?.let { album ->
+            AddToCollectionSheet(
+                album = album,
+                collections = collections.orEmpty(),
+                library = libraryAlbums,
+                onToggle = { collection, inside -> setCollected(collection, album, inside) },
+                onNewClick = {
+                    albumToCollect = null
+                    newCollectionAlbum = album
+                    renamingCollection = false
+                    showNowPlaying = false
+                    navController.navigate(Screen.CollectionEdit.route) { launchSingleTop = true }
+                },
+                onDismiss = { albumToCollect = null },
+            )
+        }
+
         if (showAddToPlaylistDialog && songsToAddToPlaylist.isNotEmpty()) {
             val songs = songsToAddToPlaylist
             val song = songs.first()
@@ -3639,7 +3769,7 @@ private const val DOWNLOAD_PREFS = "downloads"
 private const val ASKED_FOR_NOTIFICATIONS = "asked_for_notifications"
 
 @Composable
-fun getAppBarTitle(currentDestination: NavDestination?, isEditingPlaylist: Boolean = false): String {
+fun getAppBarTitle(currentDestination: NavDestination?, isEditingPlaylist: Boolean = false, isEditingCollection: Boolean = false): String {
     return when {
         currentDestination?.route == Screen.Playlists.route -> stringResource(R.string.main_title_playlists)
         currentDestination?.route == Screen.Songs.route -> stringResource(R.string.main_title_songs)
@@ -3659,6 +3789,10 @@ fun getAppBarTitle(currentDestination: NavDestination?, isEditingPlaylist: Boole
         currentDestination?.route == Screen.FileUnder.route -> stringResource(R.string.main_title_file_under)
         currentDestination?.route == Screen.Hearted.route -> stringResource(R.string.hearted_title)
         currentDestination?.route == Screen.PlaylistEdit.route -> if (isEditingPlaylist) stringResource(R.string.main_title_rename_playlist) else stringResource(R.string.main_title_new_playlist)
+        currentDestination?.route == Screen.Collections.route -> stringResource(R.string.main_title_collections)
+        currentDestination?.route == Screen.CollectionAlbums.route -> stringResource(R.string.collection_choose_albums)
+        currentDestination?.route == Screen.CollectionEdit.route ->
+            stringResource(if (isEditingCollection) R.string.main_title_rename_collection else R.string.main_title_new_collection)
         currentDestination?.route == Screen.PlaylistAddSongs.route -> stringResource(R.string.main_title_add_songs)
         currentDestination.isPlaylistDetails() -> stringResource(R.string.main_title_playlist)
         currentDestination?.route?.startsWith("playlistDetails/") == true -> stringResource(R.string.main_title_playlist)

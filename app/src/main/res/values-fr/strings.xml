@@ -734,9 +734,9 @@
         <item quantity="one">%d station ajoutée</item>
         <item quantity="other">%d stations ajoutées</item>
     </plurals>
-    <string name="settings_save_backup_note">Enregistre vos playlists et vos stations de radio gardées dans un fichier de votre choix. Non enregistrés : les titres eux-mêmes, les cœurs, les réglages et les playlists lues depuis des fichiers .m3u.</string>
+    <string name="settings_save_backup_note">Enregistre vos playlists, vos collections et vos stations de radio gardées dans un fichier de votre choix. Non enregistrés : les titres eux-mêmes, les cœurs, les réglages et les playlists lues depuis des fichiers .m3u.</string>
     <string name="settings_restore">Restaurer une sauvegarde</string>
-    <string name="settings_restore_armed">Restaurer — vos playlists et stations sont remplacées par celles du fichier ; touchez encore pour le choisir</string>
+    <string name="settings_restore_armed">Restaurer — vos playlists, collections et stations sont remplacées par celles du fichier ; touchez encore pour le choisir</string>
     <string name="backup_saved">Sauvegarde enregistrée.</string>
     <string name="backup_not_saved">La sauvegarde n\'a pas pu être écrite.</string>
     <string name="restore_done">Restauré : %1$s et %2$s.</string>
@@ -756,4 +756,37 @@
     <string name="about_close_drawer">Fermer %1$s</string>
     <string name="about_contact_head">Contact</string>
     <string name="about_links_head">Liens</string>
+
+    <!-- Collections: groups of whole albums, made by the reader, reached from the top of Albums -->
+    <string name="main_title_collections">Collections</string>
+    <string name="main_title_new_collection">Nouvelle collection</string>
+    <string name="main_title_rename_collection">Renommer la collection</string>
+    <plurals name="collections_count">
+        <item quantity="one">%1$d collection</item>
+        <item quantity="other">%1$d collections</item>
+    </plurals>
+    <!-- Under Collections in the Albums list while there are none -->
+    <string name="collections_row_note">Vos albums, regroupés à votre goût</string>
+    <plurals name="collection_album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <string name="collections_empty">Une collection est un groupe d\'albums : jazz, cocon, travail. Un album peut être dans plusieurs.</string>
+    <string name="collections_none_yet">Pas encore de collections</string>
+    <string name="collection_empty">Pas encore d\'albums ici.</string>
+    <string name="collection_choose_albums">Choisir des albums</string>
+    <string name="collection_find_album">Trouver un album ou un artiste</string>
+    <string name="collection_none_found">Aucun album de ce nom</string>
+    <string name="collection_delete">Supprimer la collection</string>
+    <!-- The same button after one press; a second press deletes -->
+    <string name="collection_delete_armed">Supprimer cette collection ? Les albums restent dans votre bibliothèque ; touchez encore</string>
+    <string name="collection_name">Nom de la collection</string>
+    <string name="collection_add">Ajouter à une collection</string>
+    <!-- Heading over the ticks for one album; %1$s is its title -->
+    <string name="collection_add_title">Collections pour \"%1$s\"</string>
+    <string name="collection_close">Fermer</string>
+    <!-- %1$s an album, %2$s a collection -->
+    <string name="collection_added">\"%1$s\" ajouté à \"%2$s\"</string>
+    <!-- %1$s playlists, %2$s collections, %3$s stations, each with its count -->
+    <string name="restore_done_with_collections">Restauré : %1$s, %2$s et %3$s.</string>
 </resources>

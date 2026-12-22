@@ -59,6 +59,7 @@ fun AlbumDetailsScreen(
     var loadedAlbum by remember { mutableStateOf<Any?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
+    val albumActions = LocalAlbumActions.current
     val playbackState by viewModel.playbackState.collectAsState()
     val currentSongId = playbackState.currentSongId
 
@@ -183,6 +184,11 @@ fun AlbumDetailsScreen(
                         // undone a song at a time, twenty-six presses for one record.
                         val removable = songs.filter {
                             it.id in librarySongIds && it.sourceType != "LOCAL_FILE"
+                        }
+                        if (album != null && albumActions?.canCollect?.invoke(album) == true) {
+                            item(key = "collect") {
+                                FootButton(stringResource(R.string.collection_add)) { albumActions.onAddToCollection(album) }
+                            }
                         }
                         if (onRemoveAlbumClick != null && removable.isNotEmpty()) {
                             item(key = "remove-album") {

@@ -12,7 +12,7 @@ Music Box is a fork of CalmMusic by David Ray Wilson (GPL-3.0), with YouTube str
 
 ## What the app stores, and where
 
-On the phone, in the app's own private storage: the library index, playlists, the queue, a list of the last week's downloads, the names you give songs, albums and artists, the songs you heart, where you stopped in long tracks and in audiobook and podcast folders (for each, the song and how far into it, up to 200 of them; a place is forgotten once its file is played to the end), and settings. These never leave the phone except as described under backups below.
+On the phone, in the app's own private storage: the library index, playlists, collections of albums, the queue, a list of the last week's downloads, the names you give songs, albums and artists, the songs you heart, where you stopped in long tracks and in audiobook and podcast folders (for each, the song and how far into it, up to 200 of them; a place is forgotten once its file is played to the end), and settings. These never leave the phone except as described under backups below.
 
 **A music server's address, user name and password.** If you add a Navidrome or other Subsonic server, its address and user name are kept in the app's settings file, and the password is sealed with an AES-GCM key generated in the phone's hardware-backed keystore (a key that cannot be exported) before it is written. If the key is lost, as after a restore onto another phone, the password cannot be read back and the app asks again. Usually the password is not sent: each request carries a salted hash of it (Subsonic's token sign-in). A server that does not accept that, such as Nextcloud Music, is sent the password itself, hex-encoded and not encrypted, with each request, as its protocol requires; Music Box says so on the server page. Use https for such a server. The developer runs no server and receives nothing.
 
@@ -24,7 +24,7 @@ On the phone, in the app's own private storage: the library index, playlists, th
 
 **Backups.** Nothing of the app goes into Android's backup or a phone-to-phone transfer (`allowBackup="false"`, and data-extraction rules that leave out everything). Its library, playlists and settings stay on the phone; to move playlists and kept stations to another phone, use **Save a backup** in Settings. The developer holds no backup of any of it.
 
-**Save a backup** (Settings) writes the playlists you made in the app, with each song's title, artist and where it plays from, and your kept radio stations, to one JSON file you choose through the phone's own file picker, and only when you ask. **Restore from a backup** reads such a file the same way, checks all of it first, and only then replaces those playlists and stations; a wrong file changes nothing.
+**Save a backup** (Settings) writes the playlists you made in the app, with each song's title, artist and where it plays from, your collections, with each album's title and artist, and your kept radio stations, to one JSON file you choose through the phone's own file picker, and only when you ask. **Restore from a backup** reads such a file the same way, checks all of it first, and only then replaces those playlists, collections and stations; a wrong file changes nothing.
 
 Uninstalling the app deletes everything in its private storage. There is no cloud copy and no copy held by the developer.
 

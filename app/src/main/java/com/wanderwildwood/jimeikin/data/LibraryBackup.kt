@@ -6,8 +6,8 @@ import org.json.JSONObject
 import java.time.Instant
 
 /**
- * The backup: the playlists made in the app, with their songs in order, and the kept radio
- * stations, as one plain JSON file written and read through the system's file picker. It goes
+ * The backup: the playlists made in the app, with their songs in order, the collections of
+ * albums, and the kept radio stations, as one plain JSON file written and read through the system's file picker. It goes
  * where the person puts it and nowhere else. Field names are data, not interface, and stay in
  * English.
  *
@@ -36,7 +36,13 @@ object LibraryBackup {
 
     data class Track(val songId: String, val position: Int, val addedAt: Long, val song: SongEntity?)
     data class Playlist(val playlist: PlaylistEntity, val tracks: List<Track>)
-    data class Contents(val playlists: List<Playlist>, val stations: List<RadioStationEntity>)
+    data class Collection(val collection: AlbumCollectionEntity, val albums: List<CollectionAlbumEntity>)
+    data class Contents(
+        val playlists: List<Playlist>,
+        val stations: List<RadioStationEntity>,
+        /** Null in a file from before there were collections: a restore then leaves them as they are. */
+        val collections: List<Collection>? = null,
+    )
 
     /** Why a file was refused, as a kind the screen turns into a plain sentence. */
     class BackupException(val kind: Kind, message: String = kind.name) : Exception(message) {
@@ -82,6 +88,23 @@ object LibraryBackup {
                 if (s.folder.isNotBlank()) put("folder", s.folder)
             })
         })
+        contents.collections?.let { all ->
+            root.put("collections", JSONArray().apply {
+                for (c in all) put(JSONObject().apply {
+                    put("id", c.collection.id)
+                    put("name", c.collection.name)
+                    put("created", c.collection.createdAt)
+                    put("albums", JSONArray().apply {
+                        for (a in c.albums) put(JSONObject().apply {
+                            put("id", a.albumId)
+                            put("title", a.title)
+                            put("artist", a.artist ?: JSONObject.NULL)
+                            put("added", a.addedAt)
+                        })
+                    })
+                })
+            })
+        }
         return root.toString(2)
     }
 
@@ -145,12 +168,36 @@ object LibraryBackup {
                 )
             }
             require(stations.map { it.id }.toSet().size == stations.size)
-            return Contents(playlists, stations)
+            val collections = if (!root.has("collections")) null else root.getJSONArray("collections").let { ca ->
+                (0 until ca.length()).map { i -> readCollection(ca.getJSONObject(i)) }
+            }
+            require(collections == null || collections.map { it.collection.id }.toSet().size == collections.size)
+            return Contents(playlists, stations, collections)
         } catch (e: BackupException) {
             throw e
         } catch (e: Exception) {
             throw BackupException(BackupException.Kind.DAMAGED)
         }
+    }
+
+    private fun readCollection(o: JSONObject): Collection {
+        val id = o.getString("id")
+        require(id.isNotBlank())
+        val name = o.getString("name")
+        require(name.isNotBlank())
+        val aa = o.getJSONArray("albums")
+        val albums = (0 until aa.length()).map { k ->
+            val a = aa.getJSONObject(k)
+            CollectionAlbumEntity(
+                collectionId = id,
+                albumId = a.getString("id").also { require(it.isNotBlank()) },
+                title = a.getString("title"),
+                artist = a.stringOrNull("artist"),
+                addedAt = a.getLong("added"),
+            )
+        }
+        require(albums.map { it.albumId }.toSet().size == albums.size)
+        return Collection(AlbumCollectionEntity(id, name, o.getLong("created")), albums)
     }
 
     /** The songs from [contents] to put back into the library where they are missing. */

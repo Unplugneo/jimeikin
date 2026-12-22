@@ -799,9 +799,9 @@
         <item quantity="one">%d Sender hinzugefügt</item>
         <item quantity="other">%d Sender hinzugefügt</item>
     </plurals>
-    <string name="settings_save_backup_note">Speichert deine Playlists und gemerkten Radiosender in einer Datei, die du wählst. Nicht gespeichert: die Titel selbst, Herzen, Einstellungen und Playlists aus .m3u-Dateien.</string>
+    <string name="settings_save_backup_note">Speichert deine Playlists, Sammlungen und gemerkten Radiosender in einer Datei, die du wählst. Nicht gespeichert: die Titel selbst, Herzen, Einstellungen und Playlists aus .m3u-Dateien.</string>
     <string name="settings_restore">Aus einer Sicherung wiederherstellen</string>
-    <string name="settings_restore_armed">Wiederherstellen — Playlists und Sender werden durch die der Datei ersetzt; zum Auswählen erneut tippen</string>
+    <string name="settings_restore_armed">Wiederherstellen — Playlists, Sammlungen und Sender werden durch die der Datei ersetzt; zum Auswählen erneut tippen</string>
     <string name="backup_saved">Sicherung gespeichert.</string>
     <string name="backup_not_saved">Die Sicherung konnte nicht geschrieben werden.</string>
     <string name="restore_done">Wiederhergestellt: %1$s und %2$s.</string>
@@ -865,4 +865,37 @@
     <string name="settings_keep_recent_note">Server-Titel, die über WLAN bis zum Ende gespielt wurden, bleiben auf dem Telefon. Über die Anzahl darunter hinaus werden die am längsten nicht gespielten davon gelöscht; sonst nichts, und Ausschalten löscht nichts.</string>
     <string name="settings_keep_recent_count">Wie viele behalten</string>
     <string name="settings_keep_recent_count_value">%1$d Titel</string>
+
+    <!-- Collections: groups of whole albums, made by the reader, reached from the top of Albums -->
+    <string name="main_title_collections">Sammlungen</string>
+    <string name="main_title_new_collection">Neue Sammlung</string>
+    <string name="main_title_rename_collection">Sammlung umbenennen</string>
+    <plurals name="collections_count">
+        <item quantity="one">%1$d Sammlung</item>
+        <item quantity="other">%1$d Sammlungen</item>
+    </plurals>
+    <!-- Under Collections in the Albums list while there are none -->
+    <string name="collections_row_note">Deine Alben, gruppiert wie du magst</string>
+    <plurals name="collection_album_count">
+        <item quantity="one">%1$d Album</item>
+        <item quantity="other">%1$d Alben</item>
+    </plurals>
+    <string name="collections_empty">Eine Sammlung ist eine Gruppe von Alben: Jazz, gemütlich, Arbeit. Ein Album kann in mehreren sein.</string>
+    <string name="collections_none_yet">Noch keine Sammlungen</string>
+    <string name="collection_empty">Noch keine Alben hier.</string>
+    <string name="collection_choose_albums">Alben auswählen</string>
+    <string name="collection_find_album">Album oder Künstler finden</string>
+    <string name="collection_none_found">Kein Album mit diesem Namen</string>
+    <string name="collection_delete">Sammlung löschen</string>
+    <!-- The same button after one press; a second press deletes -->
+    <string name="collection_delete_armed">Diese Sammlung löschen? Die Alben bleiben in deiner Bibliothek; erneut tippen</string>
+    <string name="collection_name">Name der Sammlung</string>
+    <string name="collection_add">Zu einer Sammlung hinzufügen</string>
+    <!-- Heading over the ticks for one album; %1$s is its title -->
+    <string name="collection_add_title">Sammlungen für „%1$s“</string>
+    <string name="collection_close">Schließen</string>
+    <!-- %1$s an album, %2$s a collection -->
+    <string name="collection_added">„%1$s“ zu „%2$s“ hinzugefügt</string>
+    <!-- %1$s playlists, %2$s collections, %3$s stations, each with its count -->
+    <string name="restore_done_with_collections">Wiederhergestellt: %1$s, %2$s und %3$s.</string>
 </resources>

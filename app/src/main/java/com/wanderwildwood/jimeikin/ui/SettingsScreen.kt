@@ -119,11 +119,14 @@ fun SettingsScreen(
             val message = when (val r = LibraryBackupFiles.restore(context, uri)) {
                 is LibraryBackupFiles.Result.Done -> {
                     onLibraryRestored()
-                    context.getString(
-                        R.string.restore_done,
-                        context.resources.getQuantityString(R.plurals.restore_done_playlists, r.playlists, r.playlists),
-                        context.resources.getQuantityString(R.plurals.restore_done_stations, r.stations, r.stations),
-                    )
+                    val playlists = context.resources.getQuantityString(R.plurals.restore_done_playlists, r.playlists, r.playlists)
+                    val stations = context.resources.getQuantityString(R.plurals.restore_done_stations, r.stations, r.stations)
+                    if (r.collections == null || r.collections == 0) {
+                        context.getString(R.string.restore_done, playlists, stations)
+                    } else {
+                        val collections = context.resources.getQuantityString(R.plurals.collections_count, r.collections, r.collections)
+                        context.getString(R.string.restore_done_with_collections, playlists, collections, stations)
+                    }
                 }
                 is LibraryBackupFiles.Result.Refused -> context.getString(
                     when (r.kind) {

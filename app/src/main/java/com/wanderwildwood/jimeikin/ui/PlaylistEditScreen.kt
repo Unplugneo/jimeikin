@@ -33,6 +33,8 @@ import androidx.compose.ui.text.input.ImeAction
 fun PlaylistEditScreen(
     initialName: String,
     isEditing: Boolean,
+    /** What the field asks for; a collection's name is asked for here too. */
+    nameLabel: Int = R.string.player_playlist_name,
     onConfirm: (String) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -47,7 +49,7 @@ fun PlaylistEditScreen(
             modifier = Modifier.fillMaxWidth(),
             value = name,
             onValueChange = { name = it },
-            label = { TextMMD(text = stringResource(R.string.player_playlist_name)) },
+            label = { TextMMD(text = stringResource(nameLabel)) },
             singleLine = true,
             // Done on the keyboard is Create / Save.
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),

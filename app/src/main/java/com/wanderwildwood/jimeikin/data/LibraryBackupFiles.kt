@@ -10,7 +10,8 @@ import kotlinx.coroutines.withContext
 object LibraryBackupFiles {
 
     sealed interface Result {
-        data class Done(val playlists: Int, val stations: Int) : Result
+        /** [collections] is null when the file, an older one, says nothing of them. */
+        data class Done(val playlists: Int, val stations: Int, val collections: Int?) : Result
         data class Refused(val kind: LibraryBackup.BackupException.Kind) : Result
         data object Unreadable : Result
     }
@@ -31,7 +32,10 @@ object LibraryBackupFiles {
                         },
                     )
                 }
-            val text = LibraryBackup.write(LibraryBackup.Contents(playlists, db.radioStationDao().getAll()))
+            val collectionDao = db.collectionDao()
+            val places = collectionDao.getAlbums().groupBy { it.collectionId }
+            val collections = collectionDao.getCollections().map { LibraryBackup.Collection(it, places[it.id].orEmpty()) }
+            val text = LibraryBackup.write(LibraryBackup.Contents(playlists, db.radioStationDao().getAll(), collections))
             context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 ?: error("no stream")
         }.isSuccess
@@ -70,9 +74,16 @@ object LibraryBackupFiles {
                 )
                 stationDao.forgetAll()
                 stationDao.keepAll(contents.stations)
+                contents.collections?.let { collections ->
+                    val collectionDao = db.collectionDao()
+                    collectionDao.deleteAllAlbums()
+                    collectionDao.deleteAllCollections()
+                    collectionDao.insertCollections(collections.map { it.collection })
+                    collectionDao.addAlbums(collections.flatMap { it.albums })
+                }
             }
         }.onFailure { return@withContext Result.Unreadable }
-        Result.Done(contents.playlists.size, contents.stations.size)
+        Result.Done(contents.playlists.size, contents.stations.size, contents.collections?.size)
     }
 
     /** At most MAX_BYTES + 1 bytes, so a file that is too big can be told from one that just fits. */

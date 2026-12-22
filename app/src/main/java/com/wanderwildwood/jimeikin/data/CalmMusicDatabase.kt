@@ -17,8 +17,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RadioStationEntity::class,
         NameOverrideEntity::class,
         HeartedSongEntity::class,
+        AlbumCollectionEntity::class,
+        CollectionAlbumEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = false,
 )
 abstract class CalmMusicDatabase : RoomDatabase() {
@@ -30,6 +32,7 @@ abstract class CalmMusicDatabase : RoomDatabase() {
     abstract fun radioStationDao(): RadioStationDao
     abstract fun nameOverrideDao(): NameOverrideDao
     abstract fun heartedSongDao(): HeartedSongDao
+    abstract fun collectionDao(): CollectionDao
 
     companion object {
         @Volatile
@@ -107,6 +110,28 @@ abstract class CalmMusicDatabase : RoomDatabase() {
             }
         }
 
+        // Collections of albums: two new tables and nothing else touched.
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS album_collections (" +
+                        "id TEXT NOT NULL PRIMARY KEY, " +
+                        "name TEXT NOT NULL, " +
+                        "createdAt INTEGER NOT NULL)",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS collection_albums (" +
+                        "collectionId TEXT NOT NULL, " +
+                        "albumId TEXT NOT NULL, " +
+                        "title TEXT NOT NULL, " +
+                        "artist TEXT, " +
+                        "addedAt INTEGER NOT NULL, " +
+                        "PRIMARY KEY(collectionId, albumId), " +
+                        "FOREIGN KEY(collectionId) REFERENCES album_collections(id) ON UPDATE NO ACTION ON DELETE CASCADE)",
+                )
+            }
+        }
+
         fun getDatabase(context: Context): CalmMusicDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -114,7 +139,7 @@ abstract class CalmMusicDatabase : RoomDatabase() {
                     CalmMusicDatabase::class.java,
                     "calmmusic.db",
                 )
-                    .addMigrations(MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                    .addMigrations(MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                     // Only a database from before the migrations began may be rebuilt. The
                     // blanket fallback this was would also have erased every playlist the first
                     // time a version went out without its migration; now that refuses to open,

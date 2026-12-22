@@ -53,6 +53,8 @@ fun CalmMusicTopAppBar(
     onPerformSearchClick: () -> Unit,
     selectedAlbum: AlbumUiModel?,
     selectedArtistName: String?,
+    /** The open collection's name, or null while there is none. */
+    collectionName: String? = null,
     selectedPlaylist: PlaylistUiModel?,
     isPlaylistsEditMode: Boolean,
     isPlaylistDetailsEditMode: Boolean,
@@ -196,6 +198,15 @@ fun CalmMusicTopAppBar(
                     )
                 }
 
+                currentDestination?.route == Screen.CollectionDetails.route && collectionName != null -> {
+                    TextMMD(
+                        text = collectionName,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
                 currentDestination.isPlaylistDetails() && selectedPlaylist != null -> {
                     TextMMD(
                         text = selectedPlaylist.name,
@@ -207,7 +218,11 @@ fun CalmMusicTopAppBar(
 
                 else -> {
                     TextMMD(
-                        text = getAppBarTitle(currentDestination, isEditingPlaylist = selectedPlaylist != null),
+                        text = getAppBarTitle(
+                            currentDestination,
+                            isEditingPlaylist = selectedPlaylist != null,
+                            isEditingCollection = collectionName != null,
+                        ),
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                     )
