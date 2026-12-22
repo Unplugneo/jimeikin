@@ -472,6 +472,9 @@ fun NowPlayingScreen(
                     TextMMD(
                         text = if (isLive) stringResource(R.string.player_waiting_live) else stringResource(R.string.player_loading),
                         style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.narrowToFit(),
                     )
                 } else {
                     TransportButton(
