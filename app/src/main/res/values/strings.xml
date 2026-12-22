@@ -550,7 +550,8 @@
     <string name="about_title">Music Box %1$s</string>
     <string name="hint_hold_song">Hold a song for Play next and Add to queue.</string>
     <string name="about_privacy_heading">Privacy</string>
-    <string name="about_privacy_close">There are no ads, no analytics and no tracking. Downloaded songs are saved in Music/Music Box, where other apps on the phone can see them. Lock-screen controls, if you turn them on, are an accessibility service that draws this app\'s buttons over the lock screen and reads nothing else. Show what is playing in Glance, if you turn it on, hands the song\'s name to Glance on this phone. \"Feed the llamas\" in About opens a donation page (square.link) in your browser, only when you press it. The app sends nothing there; if you give, the payment is handled on that page by Square, not by this app.</string>
+    <string name="about_privacy_lockscreen">Lock-screen controls, if you turn them on, are an accessibility service that draws this app\'s buttons over the lock screen and reads nothing else.</string>
+    <string name="about_privacy_close">There are no ads, no analytics and no tracking. Downloaded songs are saved in Music/Music Box, where other apps on the phone can see them. Show what is playing in Glance, if you turn it on, hands the song\'s name to Glance on this phone. \"Feed the llamas\" in About opens a donation page (square.link) in your browser, only when you press it. The app sends nothing there; if you give, the payment is handled on that page by Square, not by this app.</string>
     <string name="about_terms_heading">Terms</string>
     <string name="about_open_source_heading">Open source</string>
     <string name="licences_title">Licenses</string>

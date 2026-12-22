@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name" translatable="false">Music Box K</string>
     <string name="about_title">Music Box K %1$s</string>
-    <string name="about_privacy_close">There are no ads, no analytics and no tracking. Downloaded songs are saved in Music/Music Box K, where other apps on the phone can see them. Lock-screen controls, if you turn them on, are an accessibility service that draws this app\'s buttons over the lock screen and reads nothing else. Show what is playing in Glance, if you turn it on, hands the song\'s name to Glance on this phone. \"Feed the llamas\" in About opens a donation page (square.link) in your browser, only when you press it. The app sends nothing there; if you give, the payment is handled on that page by Square, not by this app.</string>
+    <string name="about_privacy_close">There are no ads, no analytics and no tracking. Downloaded songs are saved in Music/Music Box K, where other apps on the phone can see them. Show what is playing in Glance, if you turn it on, hands the song\'s name to Glance on this phone. \"Feed the llamas\" in About opens a donation page (square.link) in your browser, only when you press it. The app sends nothing there; if you give, the payment is handled on that page by Square, not by this app.</string>
     <string name="licences_licence_body">Music Box K is free software under the GNU General Public License, version 3 only. Copyright wander wildwood. It comes with no warranty. Built on CalmMusic by David Ray Wilson, also GPL-3.0.</string>
     <string name="lockscreen_nothing_named">Music Box K</string>
     <string name="lockscreen_open_app">Open Music Box K</string>

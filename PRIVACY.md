@@ -52,7 +52,7 @@ Nothing a permission grants access to is sent anywhere, except as described in t
 
 ## Lock-screen controls (optional)
 
-Lock-screen controls are an accessibility service, off until you turn them on in Android's Accessibility settings. Only an accessibility service may draw above the Kompakt's lock screen, so that is what this has to be. It is limited in its configuration to one package, the system UI (`com.android.systemui`), and draws the app's play, pause, skip and stop buttons at the foot of the lock screen while something plays, standing aside for the PIN field and for anything another app shows over the lock screen. It reads no other app's content, and nothing it sees leaves the phone.
+Lock-screen controls are an accessibility service, off until you turn them on in Android's Accessibility settings. On MuditaOS 1.x the phone's own lock-screen player shows only Mudita's music app, and only an accessibility service may draw above the lock screen, so that is what this has to be. It is limited in its configuration to one package, the system UI (`com.android.systemui`), and draws the app's play, pause, skip and stop buttons at the foot of the lock screen while something plays, standing aside for the PIN field and for anything another app shows over the lock screen. It reads no other app's content, and nothing it sees leaves the phone. Where the phone's own lock screen shows a player for every app (MuditaOS 2.0, KompaktOS and other Androids), these controls never show, and the service is not listed in Accessibility settings unless it is already on.
 
 ## Who else receives anything
 
