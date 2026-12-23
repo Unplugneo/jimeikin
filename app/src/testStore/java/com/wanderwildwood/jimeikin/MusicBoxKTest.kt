@@ -6,14 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Music Box K is an app of its own: its identity, and nothing of YouTube anywhere in it. */
+/** Unplug Neo Music is an app of its own: its identity, and nothing of YouTube anywhere in it. */
 class MusicBoxKTest {
 
     private val res = File("src")
 
     @Test
     fun itHasItsOwnIdentity() {
-        assertEquals("com.wanderwildwood.jimeikin.k", BuildConfig.APPLICATION_ID)
+        assertEquals("org.unplugneo.music", BuildConfig.APPLICATION_ID)
         assertEquals("1.0.4", BuildConfig.VERSION_NAME)
         assertEquals(5, BuildConfig.VERSION_CODE)
         assertEquals("Music Box K", BuildConfig.DOWNLOAD_FOLDER)
@@ -48,7 +48,7 @@ class MusicBoxKTest {
     }
 
     @Test
-    fun everyStringThatNamesMusicBoxNamesMusicBoxK() {
+    fun storeStringsUseUnplugNeoBrand() {
         val own = File(res, "store/res/values/strings.xml").readText().replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
         for (dir in listOf("values", "values-de", "values-fr")) {
             val main = File(res, "main/res/$dir/strings.xml").readText()
@@ -57,15 +57,15 @@ class MusicBoxKTest {
                 .filter { !it.value.contains("translatable=\"false\"") }.map { it.groupValues[1] }.toList()
             assertTrue(dir, names.isNotEmpty())
             for (n in names) {
-                assertTrue("$dir/$n has no K twin (run tools/brand-k.py)", brand.contains("name=\"$n\"") || (dir == "values" && own.contains("name=\"$n\"")))
+                assertTrue("$dir/$n has no Store override (run tools/brand-k.py)", brand.contains("name=\"$n\"") || (dir == "values" && own.contains("name=\"$n\"")))
             }
-            // Nothing in the K strings says plain "Music Box" without the K.
-            assertFalse(dir, Regex("Music Box(?! K)").containsMatchIn(brand))
+            // Check translated Store branding.
+            assertFalse(dir, Regex("Music Box").containsMatchIn(brand))
         }
-        assertFalse(Regex("Music Box(?! K)").containsMatchIn(own))
-        // The launcher's name: not translated, so the test above skips it, but K must still have its own.
+        assertFalse(Regex("Music Box").containsMatchIn(own))
+        // The launcher's name: not translated, so the test above skips it, but Store must still have its own.
         val brand = File(res, "store/res/values/brand.xml").readText()
-        assertTrue(Regex("""<string name="app_name"[^>]*>Music Box K</string>""").containsMatchIn(brand))
+        assertTrue(Regex("""<string name="app_name"[^>]*>Unplug Neo Music</string>""").containsMatchIn(brand))
     }
 
     @Test

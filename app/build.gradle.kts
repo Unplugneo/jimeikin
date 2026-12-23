@@ -53,7 +53,7 @@ android {
         }
         create("store") {
             dimension = "edition"
-            applicationIdSuffix = ".k"
+            applicationId = "org.unplugneo.music"
             versionCode = 5
             versionName = "1.0.4"
             buildConfigField("String", "DOWNLOAD_FOLDER", "\"Music Box K\"")

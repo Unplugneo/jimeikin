@@ -273,6 +273,16 @@ class CalmMusicViewModel(
         }
     }
 
+    private val artwork by lazy { com.wanderwildwood.jimeikin.data.AlbumArtworkRepository(app) }
+
+    internal fun cachedCover(songId: String?) = artwork.peek(songId)
+
+    internal suspend fun coverFor(songId: String?, index: com.wanderwildwood.jimeikin.data.CoverIndex) =
+        withContext(Dispatchers.IO) {
+            val track = songId?.let { rawSongDao.getSongById(it) }?.takeIf { it.sourceType == "LOCAL_FILE" }
+            artwork.load(index, track) { id -> rawSongDao.getSongsByAlbumId(id) }
+        }
+
     suspend fun getAlbumSongs(albumId: String): List<SongUiModel> {
         return withContext(Dispatchers.IO) {
             // The Albums tab shows one row for every album row that folds to the same title and

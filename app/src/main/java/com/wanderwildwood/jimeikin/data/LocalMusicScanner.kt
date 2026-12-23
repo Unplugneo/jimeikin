@@ -73,6 +73,7 @@ object LocalMusicScanner {
         onProgress: suspend (processed: Int, total: Int) -> Unit = { _, _ -> },
     ): LocalScanResult {
         val result = mutableListOf<ScannedLocalAudio>()
+        val covers = mutableMapOf<String, List<FolderCover>>()
         val unreadableTreeUris = mutableSetOf<String>()
         val partlyReadTreeUris = mutableSetOf<String>()
         // A file reached through two chosen folders - one inside the other - arrives with a
@@ -96,6 +97,7 @@ object LocalMusicScanner {
         val relativePathBySongId = mutableMapOf<String, String>()
 
         for (uriString in folderUris) {
+            val byDirectory = mutableMapOf<String, List<FolderCover>>()
             val treeUri = try {
                 uriString.toUri()
             } catch (_: Exception) {
@@ -195,6 +197,19 @@ object LocalMusicScanner {
                         ?.let { child.copy(id = it, name = child.name.removeSuffix(TagEditor.PENDING_SUFFIX)) }
                 }
 
+                val images = if (com.wanderwildwood.jimeikin.BuildConfig.FLAVOR == "store") {
+                    entries.mapNotNull { child ->
+                        if (coverRank(child.name) == null || child.size > MAX_IMAGE ||
+                            child.mimeType == DocumentsContract.Document.MIME_TYPE_DIR
+                        ) return@mapNotNull null
+                        FolderCover(child.name, DocumentsContract.buildDocumentUriUsingTree(treeUri, child.id).toString())
+                    }.sortedWith(compareBy({ it.name }, { it.uri }))
+                } else emptyList()
+                if (images.isNotEmpty()) byDirectory[dirPath] = images
+                val albumImages = if (DISC_FOLDER.matches(dirPath.substringAfterLast('/'))) {
+                    images + byDirectory[dirPath.substringBeforeLast('/', "")].orEmpty()
+                } else images
+
                 for (child in entries) {
                     // A name beginning with a dot is not for reading. macOS leaves a "._"
                     // sidecar beside every file it touches on a non-Mac disk, carrying the
@@ -234,6 +249,7 @@ object LocalMusicScanner {
                         val uriString2 = uri.toString()
                         val relativePath = if (dirPath.isEmpty()) name else "$dirPath/$name"
                         relativePathBySongId[uriString2] = relativePath
+                        if (albumImages.isNotEmpty()) covers[uriString2] = albumImages
 
                         candidates.add(
                             Candidate(
@@ -250,6 +266,7 @@ object LocalMusicScanner {
             }
         }
 
+        CoverIndex.publish(covers)
         if (candidates.isEmpty()) {
             onProgress(0, 0)
             return LocalScanResult(emptyList(), unreadableTreeUris, playlistFiles, relativePathBySongId, partlyReadTreeUris)

@@ -10,6 +10,7 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
+import kotlinx.coroutines.flow.distinctUntilChanged
 import android.os.Bundle
 import android.content.pm.PackageManager
 import android.content.Context
@@ -306,7 +307,15 @@ fun CalmMusic(
     var troubleFolder by remember { mutableStateOf<String?>(null) }
 
     val viewModel: CalmMusicViewModel = viewModel(factory = CalmMusicViewModel.factory(app))
-    val playbackState by viewModel.playbackState.collectAsState()
+    // Only rendering skips position ticks. Playback commands read the controller or ViewModel.
+    val uiPlayback = remember(viewModel) {
+        if (BuildConfig.FLAVOR == "store") {
+            viewModel.playbackState.distinctUntilChanged { previous, next ->
+                previous.copy(nowPlayingPositionMs = next.nowPlayingPositionMs) == next
+            }
+        } else viewModel.playbackState
+    }
+    val playbackState by uiPlayback.collectAsState(initial = viewModel.playbackState.value)
     // A dropped station being asked for again: "Reconnecting…" where "Live" was (RejoinBudget).
     val reconnecting by PlaybackService.reconnecting.collectAsState()
     val sleepMinutesLeft by PlaybackService.sleepMinutesLeft.collectAsState()
@@ -3146,6 +3155,9 @@ fun CalmMusic(
             val localFileLabel = stringResource(R.string.main_local_file)
 
             NowPlayingScreen(
+                artwork = if (BuildConfig.FLAVOR == "store") {
+                    { com.wanderwildwood.jimeikin.ui.AlbumArtwork(viewModel, song.id.takeIf { song.sourceType == "LOCAL_FILE" }) }
+                } else null,
                 title = names?.songTitle(song.id) ?: song.title,
                 artist = song.artist.ifBlank { if (song.sourceType == "LOCAL_FILE" || song.sourceType == "ONLINE_SEARCH_DOWNLOAD") localFileLabel else "" },
                 album = song.album,

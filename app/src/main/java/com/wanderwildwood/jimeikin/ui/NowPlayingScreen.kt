@@ -1,5 +1,6 @@
 package com.wanderwildwood.jimeikin.ui
 
+import com.wanderwildwood.jimeikin.BuildConfig
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -93,6 +94,7 @@ fun NowPlayingScreen(
     onDeleteDownloadClick: () -> Unit = {},
     sourceType: String? = null,
     streamResolverLabel: String? = null,
+    artwork: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -327,6 +329,12 @@ fun NowPlayingScreen(
                 .weight(1f),
             verticalArrangement = Arrangement.Bottom,
         ) {
+            if (!isVideo && artwork != null) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) { artwork() }
+            }
             // Audio Reading's block, to its measurements: the artist bold against the italic
             // title between them, so it reads as a name over a work rather than as three
             // lines of one weight. Artist and album are one size, as author and chapter are
@@ -416,7 +424,7 @@ fun NowPlayingScreen(
             )
 
             Spacer(modifier = Modifier.height(20.dp - (SeekBarHeight - KnobSize) / 2))
-        } else {
+        } else if (BuildConfig.FLAVOR != "store") {
             SeekBar(
                 positionMs = currentPosition,
                 durationMs = duration,
@@ -434,7 +442,9 @@ fun NowPlayingScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(25.dp))
+        if (isLive || BuildConfig.FLAVOR != "store") {
+            Spacer(modifier = Modifier.height(25.dp))
+        }
 
         // Audio Reading's transport, to its measurements. Plain glyphs on white rather than
         // the two filled black slabs that used to sit either side of play: on a page whose
